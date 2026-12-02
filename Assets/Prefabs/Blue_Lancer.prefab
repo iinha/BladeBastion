@@ -269,11 +269,11 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 128
   visionRange: 10
-  interactRange: 2.2
+  interactRange: 2.05
   moveSpeed: 3
   attackCooldown: 1
   attackDuration: 0.4
-  minAttackDistance: 0.8
+  minAttackDistance: 1.25
   aimTolerance: 0.15
 --- !u!114 &7495513758560735644
 MonoBehaviour:
