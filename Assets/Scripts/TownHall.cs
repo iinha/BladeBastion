@@ -10,6 +10,10 @@ public class TownHall : MonoBehaviour
     public int hireWoodCost = 50; 
     public int pawnsPerHire = 2;  
     private HealthSystem health;
+    void Awake()
+    {
+        health = GetComponent<HealthSystem>();
+    }
     void OnEnable()
     {
         ActiveTownHalls.Add(this);
