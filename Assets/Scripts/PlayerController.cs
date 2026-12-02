@@ -1,68 +1,117 @@
+using System.Collections;
 using UnityEngine;
+using UnityEngine.TextCore;
+using UnityEngine.UIElements;
 
+[RequireComponent(typeof(HealthSystem))]
 public class PlayerController : MonoBehaviour
 {
+    [Header("Di chuyển")]
     public float moveSpeed = 5f;
+
+    [Header("Tấn công")]
+    public Collider2D attackCollider;
+    public float attackCooldown = 0.4f;
+    public float hitStart = 0.2f;
+    public float hitEnd = 0.35f;
+
+    [Header("Hồi sinh")]
+    public float respawnDelay = 5f;
+
     private Animator animator;
     private SpriteRenderer spriteRenderer;
     private Rigidbody2D rb;
+    private Collider2D bodyCollider;
+    private HealthSystem health;
     private Vector2 direction;
-    void Start()
+    private float nextAttackTime = 0f;
+    void Awake()
     {
         animator=GetComponent<Animator>();
         spriteRenderer=GetComponent<SpriteRenderer>();
         rb=GetComponent<Rigidbody2D>();
+        bodyCollider = GetComponent<Collider2D>();
+        health = GetComponent<HealthSystem>();
+        attackCollider.enabled=false;
     }
+    void OnEnable() => health.OnDied += HandleDeath;
+    void OnDisable() => health.OnDied -= HandleDeath;
     void Update()
     {
+        if (health.IsDead) return;
         Move();
         Attack();
     }
-    void Move()
-    {
-        float axis_Horizontal = Input.GetAxisRaw("Horizontal");
-        float axis_Vertical = Input.GetAxisRaw("Vertical");
-        direction = new Vector2(axis_Horizontal, axis_Vertical).normalized;
-        if (Input.GetKey(KeyCode.W))
-        {
-            direction.y +=1f;
-        }
-        if (Input.GetKey(KeyCode.S))
-        {
-            direction.y -=1f;
-        }
-        if (Input.GetKey(KeyCode.A))
-        {
-            direction.x -=1f;
-        }
-        if (Input.GetKey(KeyCode.D))
-        {
-            direction.x +=1f;
-        }
-        /*transform.position +=direction* (moveSpeed*Time.deltaTime);*/
-        if (axis_Horizontal > 0)
-        {
-            spriteRenderer.flipX=false;
-        }
-        else if (axis_Horizontal < 0)
-        {
-            spriteRenderer.flipX=true;
-        }
-
-        float currentSpeed = direction.magnitude;
-        animator.SetFloat("Speed", currentSpeed);
-    }
-
-    void Attack()
-    {
-        if (Input.GetKeyDown(KeyCode.E))
-        {
-            /*animator.ResetTrigger("Attack");*/
-            animator.SetTrigger("Attack");
-        }
-    }
     void FixedUpdate()
     {
-        rb.linearVelocity= direction * moveSpeed; 
+        rb.linearVelocity = direction * moveSpeed;
+    }
+    void Move()
+    {
+        float x = Input.GetAxisRaw("Horizontal");
+        float y = Input.GetAxisRaw("Vertical");
+        direction = new Vector2(x,y).normalized;
+        if (x!=0) Face(x);
+        animator.SetFloat("Speed", direction.magnitude);
+    }
+    void Face (float dx)
+    {
+        Vector3 scale = transform.localScale;
+        scale.x = Mathf.Abs(scale.x)*Mathf.Sign(dx);
+        transform.localScale = scale;
+    }
+    void Attack()
+    {
+        if (!Input.GetKeyDown(KeyCode.E)||Time.time<nextAttackTime) return;
+        nextAttackTime = Time.time + attackCooldown;
+        animator.SetTrigger("Attack");
+        StartCoroutine(SwingRoutine());
+    }
+    IEnumerator SwingRoutine()
+    {
+        yield return new WaitForSeconds(hitStart);
+        attackCollider.enabled=true;
+        yield return new WaitForSeconds (hitEnd - hitStart);
+        attackCollider.enabled = false;
+    }
+    void HandleDeath()
+    {
+        StopAllCoroutines();
+        attackCollider.enabled = false;
+        direction = Vector2.zero;
+        animator.ResetTrigger("Attack");
+        animator.SetFloat("Speed", 0);
+        SetVisible(false);
+        StartCoroutine(RespawnRoutine());
+    }
+    IEnumerator RespawnRoutine()
+    {
+        yield return new WaitForSeconds(respawnDelay);
+
+        TownHall home = FindNearestTownHall();
+        if (home==null) yield break;
+        transform.position = home.spawnPoint.position;
+        SetVisible(true);
+        health.ResetHealth();
+    }
+    void SetVisible(bool visible)
+    {
+        spriteRenderer.enabled = visible;
+        bodyCollider.enabled = visible;
+    }
+    TownHall FindNearestTownHall()
+    {
+        TownHall nearest = null;
+        float minSqrDist = Mathf.Infinity;
+        foreach (TownHall hall in TownHall.ActiveTownHalls)
+        {
+            float sqrDist = (hall.transform.position - transform.position).sqrMagnitude;
+            if (sqrDist < minSqrDist)
+            {
+                minSqrDist = sqrDist;
+                nearest = hall;
+            }
+        }
+        return nearest;
     }
 }

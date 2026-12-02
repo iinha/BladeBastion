@@ -1106,6 +1106,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   maxHealth: 100
   currentHealth: 0
+  destroyOnDeath: 1
 --- !u!114 &1073159664
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1753,6 +1754,7 @@ GameObject:
   - component: {fileID: 1225661590}
   - component: {fileID: 1225661592}
   - component: {fileID: 1225661591}
+  - component: {fileID: 1225661593}
   m_Layer: 9
   m_Name: Player
   m_TagString: Player
@@ -1866,6 +1868,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   moveSpeed: 5
+  attackCollider: {fileID: 1590074479}
+  attackCooldown: 0.4
+  hitStart: 0.2
+  hitEnd: 0.35
+  respawnDelay: 5
 --- !u!61 &1225661591
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -1939,6 +1946,21 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 4
+--- !u!114 &1225661593
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1225661586}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b807c2a3247186048b2d7bd308addc8b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  maxHealth: 200
+  currentHealth: 0
+  destroyOnDeath: 0
 --- !u!1 &1251429461
 GameObject:
   m_ObjectHideFlags: 0
@@ -35002,6 +35024,10 @@ PrefabInstance:
     - target: {fileID: 7393495303866915013, guid: 854c6992719fd4e48a1b379afd057f9d, type: 3}
       propertyPath: m_Name
       value: Blue_Archer
+      objectReference: {fileID: 0}
+    - target: {fileID: 7393495303866915013, guid: 854c6992719fd4e48a1b379afd057f9d, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
