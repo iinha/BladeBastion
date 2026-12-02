@@ -2253,8 +2253,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7cb9e71c9d8a6bb429c5628019823001, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  pawnPrefab: {fileID: 754327956}
-  spawnPoint: {fileID: 4595257320009872265}
+  pawnPrefab: {fileID: 385309176091545221, guid: 8784a2143e8e3d0478b9937b02f85c8d, type: 3}
+  spawnPoint: {fileID: 754327957}
   hireWoodCost: 50
   pawnsPerHire: 2
 --- !u!212 &1288289664
@@ -35006,11 +35006,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: a35b9661131314e409281559b6d099f2, type: 3}
---- !u!4 &4595257320009872265 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 5731956190561746360, guid: 8784a2143e8e3d0478b9937b02f85c8d, type: 3}
-  m_PrefabInstance: {fileID: 817307784629449145}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &6696628383248184298
 PrefabInstance:
   m_ObjectHideFlags: 0
