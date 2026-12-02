@@ -9,10 +9,22 @@ public class TownHall : MonoBehaviour
     public Transform spawnPoint;
     public int hireWoodCost = 50; 
     public int pawnsPerHire = 2;  
+    private HealthSystem health;
+    void OnEnable()
+    {
+        ActiveTownHalls.Add(this);
+        if (health!=null) health.OnDied += HandleDestroyed;
+    }
+    void OnDisable()
+    {
+        ActiveTownHalls.Remove(this);
+        if (health!=null) health.OnDied -= HandleDestroyed;
+    }
 
-    void OnEnable() => ActiveTownHalls.Add(this);
-    void OnDisable() => ActiveTownHalls.Remove(this);
-
+    private void HandleDestroyed()
+    {
+        Debug.Log("Căn cứ bị phá", this);
+    }
     public void HirePawns()
     {
         if (ActiveTownHalls.Count > 0 && ResourceManager.Instance.SpendResources(hireWoodCost, 0))
