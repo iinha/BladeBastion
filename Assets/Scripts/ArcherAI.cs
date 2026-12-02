@@ -24,7 +24,8 @@ public class ArcherAI : CharacterBase
             return;
         }
         Collider2D targetCollider = shotTarget.GetComponent<Collider2D>();
-        Vector2 aimPoint = targetCollider !=null ?(Vector2)targetCollider.bounds.center : (Vector2)shotTarget.position;
+        if (targetCollider == null || !targetCollider.enabled) return;
+        Vector2 aimPoint = targetCollider.bounds.center;
         ArrowProjectile arrow = Instantiate (arrowPrefab, firePoint.position, Quaternion.identity);
         arrow.Launch(aimPoint);
     }
