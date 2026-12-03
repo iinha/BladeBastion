@@ -1,0 +1,48 @@
+using System;
+using UnityEngine;
+using UnityEngine.Rendering.Universal;
+
+public class DayNight : MonoBehaviour
+{
+    [Header("Thời lượng (giây)")]
+    [SerializeField] float dayLength = 300f;
+    [SerializeField] float nightLength = 120f;
+
+    [Header("Màu trời")]
+    [SerializeField] Light2D sun;
+    [SerializeField] Color dayColor = Color.white;
+    [SerializeField] Color nightColor = new Color(0.35f, 0.4f, 0.7f);
+    [SerializeField] float fadeTime = 3f;
+
+    public event Action<bool> NightChanged; 
+
+    public bool IsNight { get; private set; }
+    public float TimeLeft { get; private set; }
+    float darkness; 
+
+    void Start()
+    {
+        TimeLeft = dayLength;
+    }
+
+    void Update()
+    {
+        TimeLeft -= Time.deltaTime;
+        if (TimeLeft <= 0f || Input.GetKeyDown(KeyCode.N)) SetNight(!IsNight);
+
+        float target = IsNight ? 1f : 0f;
+        darkness = Mathf.MoveTowards(darkness, target, Time.deltaTime / fadeTime);
+        sun.color = Color.Lerp(dayColor, nightColor, darkness);
+    }
+    public void CallNight()
+    {
+        if (!IsNight) SetNight(true);
+    }
+
+    void SetNight(bool night)
+    {
+        IsNight = night;
+        TimeLeft = night ? nightLength : dayLength;
+        NightChanged?.Invoke(night);
+    }
+}
