@@ -20,8 +20,8 @@ public class PawnAI: CharacterBase
     {
         AssignTask(startTask);
     }
-    void Onable() => All.Add(this);
-    void Oisable() => All.Remove(this);
+    void OnEnable() => All.Add(this);
+    void OnDisable() => All.Remove(this);
     public static int CountDoing(TaskType task)
     {
         int count = 0;

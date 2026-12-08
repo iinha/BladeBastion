@@ -1,7 +1,6 @@
 using UnityEngine;
 using TMPro;
 using UnityEngine.UI;
-using UnityEditor.Search;
 public class HirePanel : MonoBehaviour
 {
     [SerializeField] HealthSystem player;

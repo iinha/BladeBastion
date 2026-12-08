@@ -39,6 +39,16 @@ public class Hud : MonoBehaviour
         RefreshNight(dayNight.IsNight);
         
     }
+        void Update()
+    {
+        int second = Mathf.Max(0, Mathf.CeilToInt(dayNight.TimeLeft));
+        if (second == shownSecond) return;
+
+        shownSecond = second;
+        clock.text = $"{second / 60}:{second % 60:00}";
+        if (dayNight.IsNight) clock.color = nightColor;
+        else clock.color = second <= warnSeconds ? warnColor : dayColor;
+    }
     void OnDestroy()
     {
         if (ResourceManager.Instance != null)

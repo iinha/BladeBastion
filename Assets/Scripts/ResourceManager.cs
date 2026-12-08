@@ -34,7 +34,7 @@ public class ResourceManager : MonoBehaviour
     public bool SpendResources(int woodCost, int goldCost)
     {
         if (!CanAfford(woodCost,goldCost)) return false;
-        currentWood -= goldCost;
+        currentWood -= woodCost;
         currentGold -= goldCost;
         Changed?.Invoke();
         return true;

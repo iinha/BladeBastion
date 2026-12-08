@@ -37,7 +37,7 @@ public class HireBuilding : MonoBehaviour
         }
     }
     void OnEnable()=>All.Add(this);
-    void Oisable()=>All.Remove(this);
+    void OnDisable()=>All.Remove(this);
     public float DistanceTo(Vector2 point)
     {
         return Vector2.Distance(body.ClosestPoint(point), point);

@@ -8,6 +8,7 @@ public class PlayerController : MonoBehaviour
 {
     [Header("Di chuyển")]
     public float moveSpeed = 5f;
+    [SerializeField] Joystick joystick;
 
     [Header("Tấn công")]
     public Collider2D attackCollider;
@@ -48,11 +49,13 @@ public class PlayerController : MonoBehaviour
     }
     void Move()
     {
-        float x = Input.GetAxisRaw("Horizontal");
-        float y = Input.GetAxisRaw("Vertical");
-        direction = new Vector2(x,y).normalized;
-        if (x!=0) Face(x);
+        Vector2 input = new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"));
+        if (input == Vector2.zero && joystick != null) input = joystick.Value;
+
+        direction = input.normalized;
+        if (direction.x != 0) Face(direction.x);
         animator.SetFloat("Speed", direction.magnitude);
+
     }
     void Face (float dx)
     {
@@ -60,9 +63,14 @@ public class PlayerController : MonoBehaviour
         scale.x = Mathf.Abs(scale.x)*Mathf.Sign(dx);
         transform.localScale = scale;
     }
+    public float CooldownLeft => Mathf.Clamp01((nextAttackTime-Time.time)/attackCooldown);
     void Attack()
     {
-        if (!Input.GetKeyDown(KeyCode.E)||Time.time<nextAttackTime) return;
+        if (!Input.GetKeyDown(KeyCode.E)) TryAttack();
+    }
+    public void TryAttack()
+    {
+        if (health.IsDead||Time.time <nextAttackTime) return;
         nextAttackTime = Time.time + attackCooldown;
         animator.SetTrigger("Attack");
         StartCoroutine(SwingRoutine());
