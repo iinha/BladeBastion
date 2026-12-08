@@ -8,6 +8,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 904584409342209899, guid: 41d5d0e2e9702d44bb11c68723bcfc30, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: -594197781322936934, guid: 402bdd4018d3a420c98a285607e2b06d, type: 3}
+    - target: {fileID: 1132080406964686732, guid: 41d5d0e2e9702d44bb11c68723bcfc30, type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 22100000, guid: 4f8c5173e90345bc8b61fda0cd7f5458, type: 2}
     - target: {fileID: 3007364493882795207, guid: 41d5d0e2e9702d44bb11c68723bcfc30, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -48,17 +56,9 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 904584409342209899, guid: 41d5d0e2e9702d44bb11c68723bcfc30, type: 3}
-      propertyPath: m_Sprite
-      value: 
-      objectReference: {fileID: -594197781322936934, guid: 402bdd4018d3a420c98a285607e2b06d, type: 3}
-    - target: {fileID: 1132080406964686732, guid: 41d5d0e2e9702d44bb11c68723bcfc30, type: 3}
-      propertyPath: m_Controller
-      value: 
-      objectReference: {fileID: 22100000, guid: 4f8c5173e90345bc8b61fda0cd7f5458, type: 2}
     - target: {fileID: 4670341007706650335, guid: 41d5d0e2e9702d44bb11c68723bcfc30, type: 3}
       propertyPath: targetLayer.m_Bits
-      value: 512
+      value: 2560
       objectReference: {fileID: 0}
     - target: {fileID: 6865850970572509520, guid: 41d5d0e2e9702d44bb11c68723bcfc30, type: 3}
       propertyPath: m_Layer

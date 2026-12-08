@@ -1,0 +1,70 @@
+using UnityEngine;
+using System;
+using System.Collections.Generic;
+using Random = UnityEngine.Random;
+using System.Threading;
+
+[RequireComponent (typeof(Collider2D))]
+public class HireBuilding : MonoBehaviour
+{
+    public static readonly List <HireBuilding> All = new List<HireBuilding>();
+    [Header("Hiển thị")]
+    public string unitName ="Pawn";
+    public Sprite icon;
+
+    [Header ("Thuê")]
+    [SerializeField] HealthSystem unitPrefab;
+    [SerializeField] Transform spawnPoint;
+    [Min(0)] public int woodCost = 50;
+    [Min(0)] public int goldCost = 0;
+    [Min(0)] public int unitsPerHire = 1;
+    [Header("Giới hạn")]
+    [Min(1)] public int maxAlive =6;
+    [SerializeField] List <HealthSystem> startingUnits = new List<HealthSystem>();
+
+    public event Action Changed;
+    public int Alive { get; private set;}
+    public bool HasRoom => Alive + unitsPerHire <= maxAlive;
+    public bool HiresPawns {get; private set;}
+    Collider2D body;
+    void Awake()
+    {
+        body = GetComponent<Collider2D>();
+        HiresPawns = unitPrefab.GetComponent<PawnAI>() !=null;
+        foreach (HealthSystem unit in startingUnits)
+        {
+            if (unit !=null ) Register(unit);
+        }
+    }
+    void OnEnable()=>All.Add(this);
+    void Oisable()=>All.Remove(this);
+    public float DistanceTo(Vector2 point)
+    {
+        return Vector2.Distance(body.ClosestPoint(point), point);
+    }
+    public bool TryHire(TaskType task = TaskType.None)
+    {
+        if (!HasRoom) return false;
+        if (!ResourceManager.Instance.SpendResources(woodCost, goldCost)) return false;
+        for (int i=0; i<unitsPerHire; i++)
+        {
+            Vector3 offset = Random.insideUnitCircle * 0.5f;
+            Vector3 position = spawnPoint.position + offset;
+            HealthSystem unit = Instantiate(unitPrefab, position, Quaternion.identity);
+            if(unit.TryGetComponent(out PawnAI pawn)) pawn.startTask = task;
+            Register(unit);
+        }
+        Changed?.Invoke();
+        return true;
+    }
+    void Register(HealthSystem unit)
+    {
+        Alive++;
+        unit.OnDied += HandleUnitDied;
+    }
+    void HandleUnitDied()
+    {
+        Alive--;
+        Changed?.Invoke();
+    }
+}

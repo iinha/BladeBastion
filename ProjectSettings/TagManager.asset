@@ -16,7 +16,7 @@ TagManager:
   - AllyHit
   - AllyHurt
   - Resource
-  - 
+  - AllyBuilding
   - 
   - 
   - 
@@ -43,6 +43,9 @@ TagManager:
     locked: 0
   - name: Default
     uniqueID: 0
+    locked: 0
+  - name: New Layer 2
+    uniqueID: 424483635
     locked: 0
   m_RenderingLayers:
   - Default

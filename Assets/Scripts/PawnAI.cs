@@ -1,7 +1,10 @@
 using UnityEngine;
+using System.Collections.Generic;
 
 public class PawnAI: CharacterBase
 {
+    public static readonly List<PawnAI> All= new List<PawnAI>();
+    public TaskType startTask = TaskType.ChopWood;
     public TaskType currentTask = TaskType.None;
     private TaskType carriedType = TaskType.None;
     public int carryCapacity = 10;
@@ -15,7 +18,31 @@ public class PawnAI: CharacterBase
     private int currentCarriedAmount = 0;
     void Start()
     {
-        AssignTask(TaskType.MineGold);
+        AssignTask(startTask);
+    }
+    void Onable() => All.Add(this);
+    void Oisable() => All.Remove(this);
+    public static int CountDoing(TaskType task)
+    {
+        int count = 0;
+        foreach (PawnAI pawn in All)
+        {
+            if (pawn.IsDoing(task)) count++;
+        }
+        return count;
+    }
+    public static void MoveOne(TaskType task)
+    {
+        foreach (PawnAI pawn in All)
+        {
+            if(pawn.IsDoing(task)) continue;
+            pawn.AssignTask(task);
+            return;
+        }
+    }
+    bool IsDoing(TaskType task)
+    {
+        return currentTask == task && !GetComponent<HealthSystem>().IsDead;
     }
     protected override void FindClosestTarget (){}
     public void AssignTask (TaskType newTask)

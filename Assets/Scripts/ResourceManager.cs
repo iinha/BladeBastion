@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 public class ResourceManager : MonoBehaviour
@@ -7,6 +8,7 @@ public class ResourceManager : MonoBehaviour
     [Header("Tài nguyên Khởi điểm")]
     public int currentWood = 100;
     public int currentGold = 50;
+    public event Action Changed;
 
     void Awake()
     {
@@ -17,23 +19,24 @@ public class ResourceManager : MonoBehaviour
     public void AddWood(int amount)
     {
         currentWood += amount;
-        Debug.Log($"[Kho] +{amount} Gỗ. Tổng Gỗ: {currentWood}");
+        Changed?.Invoke();
     }
 
     public void AddGold(int amount)
     {
         currentGold += amount;
-        Debug.Log($"[Kho] +{amount} Vàng. Tổng Vàng: {currentGold}");
+        Changed?.Invoke();
     }
-
+    public bool CanAfford(int woodCost, int goldCost)
+    {
+        return currentWood>=woodCost && currentGold>=goldCost;
+    }
     public bool SpendResources(int woodCost, int goldCost)
     {
-        if (currentWood >= woodCost && currentGold >= goldCost)
-        {
-            currentWood -= woodCost;
-            currentGold -= goldCost;
-            return true;
-        }
-        return false;
+        if (!CanAfford(woodCost,goldCost)) return false;
+        currentWood -= goldCost;
+        currentGold -= goldCost;
+        Changed?.Invoke();
+        return true;
     }
 }
