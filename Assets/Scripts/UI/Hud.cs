@@ -1,0 +1,84 @@
+using System.Collections;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+public class Hud : MonoBehaviour
+{
+    [SerializeField] DayNight dayNight;
+    [SerializeField] HealthSystem player;
+
+    [Header("Các phần của HUD")]
+    [SerializeField] Image healthFill;
+  
+    [SerializeField] TMP_Text wood;
+    [SerializeField] TMP_Text gold;
+    [SerializeField] TMP_Text clock;
+    [SerializeField] Button callNightButton;
+
+    [Header("Đồng hồ")]
+    [SerializeField] Image clockFrame;
+    [SerializeField] Sprite dayFrame;
+    [SerializeField] Sprite nightFrame;
+    [SerializeField] int warnSeconds = 10;
+    [SerializeField] Color dayColor = new Color(0.24f, 0.18f, 0.16f);
+    [SerializeField] Color nightColor = Color.white;
+    [SerializeField] Color warnColor = new Color(0.75f, 0.16f, 0.12f);
+
+    int shownSecond = -1;
+    int shownWood = -1;
+    int shownGold = -1;
+    void Start()
+    {
+        callNightButton.onClick.AddListener(dayNight.CallNight);
+        ResourceManager.Instance.Changed += RefreshResources;
+        player.OnHealthChanged += RefreshHealth;
+        dayNight.NightChanged += RefreshNight;
+
+        RefreshResources();
+        RefreshHealth(player.currentHealth, player.maxHealth);
+        RefreshNight(dayNight.IsNight);
+        
+    }
+    void OnDestroy()
+    {
+        if (ResourceManager.Instance != null)
+        {
+            ResourceManager.Instance.Changed -= RefreshResources;
+        }    
+        if (player!=null) player.OnHealthChanged -= RefreshHealth;
+        if (dayNight!=null) dayNight.NightChanged -= RefreshNight;    
+    }
+    void RefreshResources()
+    {
+        ShowAmount(wood, ResourceManager.Instance.currentWood, ref shownWood);
+        ShowAmount(gold, ResourceManager.Instance.currentGold, ref shownGold);
+    }
+    void ShowAmount (TMP_Text label, int amount, ref int shown)
+    {
+        if (amount == shown) return;
+        if (shown >= 0 && amount >shown) StartCoroutine (Pop(label.transform));
+        shown = amount;
+        label.text = amount.ToString();
+    }
+    IEnumerator Pop(Transform label)
+    {
+        const float length = 0.2f;
+        for (float time = 0f; time <length; time += Time.deltaTime)
+        {
+            float wave = Mathf.Sin(time/length *Mathf.PI);
+            label.localScale = Vector3.one*(1f+0.3f*wave);
+            yield return null;
+        }
+        label.localScale = Vector3.one;
+    }
+    void RefreshHealth(int current, int max)
+    {
+        healthFill.fillAmount = (float) current/max;
+    }
+    void RefreshNight(bool night)
+    {
+        callNightButton.SetUsable(!night);
+        clockFrame.sprite = night ? nightFrame : dayFrame;
+        shownSecond = -1;
+    }
+}
