@@ -5,10 +5,20 @@ using UnityEngine.UI;
 public class GameResult : MonoBehaviour
 {
     [SerializeField] HealthSystem home;
+    [SerializeField] DayNight dayNight;
+    const string BestKey = "BestDay";
+    public static int BestDay => PlayerPrefs.GetInt(BestKey, 0);
     [SerializeField] GameObject panel;
     [SerializeField] TMP_Text title;
     [SerializeField] TMP_Text message;
     [SerializeField] Button restartButton;
+    [SerializeField] Image bestRibbon;
+    [SerializeField] TMP_Text bestText;
+    [SerializeField] GameObject recordFrame;
+    [SerializeField] Sprite normalRibbon;
+    [SerializeField] Sprite recordRibbon;
+    [SerializeField] Color normalTextColor = Color.white;
+    [SerializeField] Color recordTextColor = new Color(0.29f, 0.23f, 0.06f);
     bool ended;
     void Awake()
     {
@@ -22,7 +32,22 @@ public class GameResult : MonoBehaviour
     {
         if (home != null) home.OnDied -= Lose;
     }
-    public void Lose() => Show("Thất bại", "Nhà chính đã bị phá.");
+    public void Lose()
+    {
+        if (ended) return;
+        int day = dayNight.Day;
+        bool newRecord = day > BestDay;
+        if (newRecord)
+        {
+            PlayerPrefs.SetInt(BestKey, day);
+            PlayerPrefs.Save();
+        }
+        bestRibbon.sprite = newRecord ? recordRibbon : normalRibbon;
+        bestText.text = newRecord ? "Kỷ lục mới!" : $"Kỷ lục {BestDay}";
+        bestText.color = newRecord ? recordTextColor : normalTextColor;
+        recordFrame.SetActive(newRecord);
+        Show("Thất bại", $"{day} ngày");
+    }
     public void Win() => Show("Chiến thắng", "Đã chiếm hết trại địch.");
 
     void Show(string result, string detail)
