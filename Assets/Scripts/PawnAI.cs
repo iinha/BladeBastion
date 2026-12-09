@@ -85,6 +85,7 @@ public class PawnAI: CharacterBase
         foreach (WorkPoint point in WorkPoint.AllWorkPoints)
         {
             if (point.taskType != currentTask || point.IsOccupied()) continue;
+            if (!InUnlockedZone(point)) continue;
 
             float sqrDist = ((Vector2)point.transform.position - (Vector2)transform.position).sqrMagnitude;
             if (sqrDist < minSqrDist)
@@ -106,6 +107,12 @@ public class PawnAI: CharacterBase
             currentTarget = null;
             currentState = PawnState.Idle;
         }
+    }
+    bool InUnlockedZone(WorkPoint point)
+    {
+        BuildGrid grid = BuildGrid.Instance;
+        if (grid == null) return true;
+        return grid.ZoneOf(point.transform.position) <= grid.unlockedZones;
     }
     private void GoToNearestTownHall()
     {

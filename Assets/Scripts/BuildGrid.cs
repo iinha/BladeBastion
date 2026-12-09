@@ -28,19 +28,40 @@ public class BuildGrid : MonoBehaviour
         for (int x = 0; x < size.x; x++)
             for (int y = 0; y < size.y; y++)
                 if (!IsGrass(new Vector2Int(corner.x + x, corner.y + y))) return false;
+        return !HitsObstacle(new Rect(corner, size));
+    }
 
-        var area = new Rect(corner, size);
+    public bool IsFree(int zone, Vector2Int corner, Vector2Int size)
+    {
+        if (zone < 1 || zone > zones.Length || zones[zone - 1] == null) return false;
+        for (int x = 0; x < size.x; x++)
+            for (int y = 0; y < size.y; y++)
+                if (!zones[zone - 1].HasTile(new Vector3Int(corner.x + x, corner.y + y, 0))) return false;
+        return !HitsObstacle(new Rect(corner, size));
+    }
+
+    public int ZoneOf(Vector2 position)
+    {
+        var cell = (Vector3Int)Vector2Int.FloorToInt(position);
+        for (int i = 0; i < zones.Length; i++)
+            if (zones[i] != null && zones[i].HasTile(cell)) return i + 1;
+        return 0;
+    }
+
+    bool HitsObstacle(Rect area)
+    {
         foreach (SpriteRenderer obstacle in obstacles)
         {
             if (obstacle == null || !obstacle.gameObject.activeInHierarchy) continue;
-            if (Footprint(obstacle).Overlaps(area)) return false;
+            if (Footprint(obstacle).Overlaps(area)) return true;
         }
-        return true;
+        return false;
     }
 
     // Gọi khi xây xong một building, để building sau không đè lên.
     public void AddObstacle(SpriteRenderer building)
     {
+        obstacles.RemoveAll(o => o == null);
         obstacles.Add(building);
     }
 
