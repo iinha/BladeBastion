@@ -47,6 +47,8 @@ public class BuildMenu : MonoBehaviour
             enabled = false;
             return;
         }
+        BuildGrid.Instance.RemoveObstacle(area);
+        BuildGrid.Instance.RemoveObstacle(ghost);
         hammerButton.onClick.AddListener(ToggleChoosing);
         confirmButton.onClick.AddListener(Place);
         cancelButton.onClick.AddListener(() => SetStep(Step.Idle));
@@ -58,6 +60,14 @@ public class BuildMenu : MonoBehaviour
     void Update()
     {
         if (player.IsDead && step != Step.Idle) SetStep(Step.Idle);
+
+        if (step == Step.Choosing && TapInput.TryGetTap(out Vector2 screen))
+        {
+            GameObject ui = TapInput.UiAt(screen);
+            bool inside = ui != null
+                && (ui.transform.IsChildOf(panel.transform) || ui.transform.IsChildOf(hammerButton.transform));
+            if (!inside) SetStep(Step.Idle);
+        }
 
         if (step == Step.Placing)
         {

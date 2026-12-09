@@ -1,8 +1,6 @@
 using UnityEngine;
 using TMPro;
 using UnityEngine.UI;
-using UnityEngine.EventSystems;
-using System.Collections.Generic;
 public class HirePanel : MonoBehaviour
 {
     [Header("Các phần của bảng")]
@@ -28,8 +26,6 @@ public class HirePanel : MonoBehaviour
     [SerializeField] SpriteRenderer outline;
 
     HireBuilding current;
-    readonly List<RaycastResult> uiHits = new List<RaycastResult>();
-    PointerEventData pointer;
 
     void Start()
     {
@@ -37,6 +33,7 @@ public class HirePanel : MonoBehaviour
         pickaxeButton.onClick.AddListener(()=>UsePawnButton(TaskType.MineGold));
         soldierButton.onClick.AddListener(()=>current.TryHire());
         ResourceManager.Instance.Changed += Refresh;
+        if (outline != null && BuildGrid.Instance != null) BuildGrid.Instance.RemoveObstacle(outline);
         Show(null);
     }
     void OnDestroy()
@@ -51,12 +48,12 @@ public class HirePanel : MonoBehaviour
     {
         if (current == null && !ReferenceEquals(current, null)) Show(null);
 
-        if (TryGetTap(out Vector2 screen)) HandleTap(screen);
+        if (TapInput.TryGetTap(out Vector2 screen)) HandleTap(screen);
     }
 
     void HandleTap(Vector2 screen)
     {
-        GameObject ui = UiAt(screen);
+        GameObject ui = TapInput.UiAt(screen);
         if (ui != null)
         {
             if (!ui.transform.IsChildOf(panel.transform)) Show(null);
@@ -64,36 +61,6 @@ public class HirePanel : MonoBehaviour
         }
         HireBuilding tapped = BuildingAt(screen);
         if (tapped != current) Show(tapped);
-    }
-
-    bool TryGetTap(out Vector2 screen)
-    {
-        for (int i = 0; i < Input.touchCount; i++)
-        {
-            Touch touch = Input.GetTouch(i);
-            if (touch.phase != TouchPhase.Began) continue;
-            screen = touch.position;
-            return true;
-        }
-        if (Input.touchCount == 0 && Input.GetMouseButtonDown(0))
-        {
-            screen = Input.mousePosition;
-            return true;
-        }
-        screen = default;
-        return false;
-    }
-    GameObject UiAt(Vector2 screen)
-    {
-        EventSystem events = EventSystem.current;
-        if (events == null) return null;
-        if (pointer == null) pointer = new PointerEventData(events);
-        pointer.position = screen;
-        uiHits.Clear();
-        events.RaycastAll(pointer, uiHits);
-        foreach (RaycastResult hit in uiHits)
-            if (hit.module is GraphicRaycaster) return hit.gameObject;
-        return null;
     }
 
     HireBuilding BuildingAt(Vector2 screen)

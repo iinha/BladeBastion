@@ -81,6 +81,8 @@ public class BuildGrid : MonoBehaviour
         obstacles.Add(building);
     }
 
+    public void RemoveObstacle(SpriteRenderer sprite) => obstacles.Remove(sprite);
+
     bool IsGrass(Vector2Int cell)
     {
         for (int i = 0; i < zones.Length && i < unlockedZones; i++)
