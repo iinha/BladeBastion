@@ -18,6 +18,7 @@ public class AudioManager : MonoBehaviour
     }
 
     const string ResourcePath = "AudioManager";
+    const string MusicKey = "MusicVolume", SfxKey = "SfxVolume";
     static AudioManager instance;
     static bool quitting;
 
@@ -78,6 +79,8 @@ public class AudioManager : MonoBehaviour
         instance = this;
         transform.SetParent(null);
         DontDestroyOnLoad(gameObject);
+        musicVolume = PlayerPrefs.GetFloat(MusicKey, musicVolume);
+        sfxVolume = PlayerPrefs.GetFloat(SfxKey, sfxVolume);
 
         bgmSource = gameObject.AddComponent<AudioSource>();
         bgmSource.playOnAwake = false;
@@ -189,12 +192,14 @@ public class AudioManager : MonoBehaviour
     public void SetMusicVolume(float value)
     {
         musicVolume = Mathf.Clamp01(value);
+        PlayerPrefs.SetFloat(MusicKey, musicVolume);
         if (fadeRoutine == null && currentBgm != null) bgmSource.volume = BgmTargetVolume();
     }
 
     public void SetSfxVolume(float value)
     {
         sfxVolume = Mathf.Clamp01(value);
+        PlayerPrefs.SetFloat(SfxKey, sfxVolume);
     }
 
     float BgmTargetVolume() => currentBgm != null ? currentBgm.volume * musicVolume : 0f;
