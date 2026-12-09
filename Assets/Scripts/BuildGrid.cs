@@ -17,9 +17,17 @@ public class BuildGrid : MonoBehaviour
     [Tooltip("Cây, vàng, nhà. Vật đã bị phá hoặc đang tắt thì tự được bỏ qua.")]
     public List<SpriteRenderer> obstacles = new List<SpriteRenderer>();
 
+    Tilemap[] lands;
+
     void Awake()
     {
         Instance = this;
+        lands = new Tilemap[3];
+        for (int i = 0; i < 3; i++)
+        {
+            Transform land = transform.Find("Grass_L" + (i + 1));
+            if (land != null) lands[i] = land.GetComponent<Tilemap>();
+        }
     }
 
     // corner: ô góc dưới-trái của building. size: building chiếm mấy ô ngang, mấy ô dọc.
@@ -45,6 +53,14 @@ public class BuildGrid : MonoBehaviour
         var cell = (Vector3Int)Vector2Int.FloorToInt(position);
         for (int i = 0; i < zones.Length; i++)
             if (zones[i] != null && zones[i].HasTile(cell)) return i + 1;
+        return 0;
+    }
+
+    public int LandOf(Vector2 position)
+    {
+        var cell = (Vector3Int)Vector2Int.FloorToInt(position);
+        for (int i = 0; i < lands.Length; i++)
+            if (lands[i] != null && lands[i].HasTile(cell)) return i + 1;
         return 0;
     }
 

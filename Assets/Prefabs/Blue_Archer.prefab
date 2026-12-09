@@ -46,6 +46,7 @@ GameObject:
   - component: {fileID: 6771583943682464365}
   - component: {fileID: 6697687126904702018}
   - component: {fileID: 1635492576187405036}
+  - component: {fileID: 2557594840604360979}
   m_Layer: 9
   m_Name: Blue_Archer
   m_TagString: Untagged
@@ -112,7 +113,7 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 5
+  m_SortingOrder: 0
   m_Sprite: {fileID: 7257567913506708742, guid: 72c22f22ea5e4488390ba536cd5ab98d, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
@@ -256,3 +257,15 @@ MonoBehaviour:
   maxHealth: 100
   currentHealth: 0
   destroyOnDeath: 1
+--- !u!114 &2557594840604360979
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7393495303866915013}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fd371df1b8fe2b24e88a1c1f47412fc4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 

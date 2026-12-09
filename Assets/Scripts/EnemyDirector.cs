@@ -1,0 +1,117 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+public class EnemyDirector : MonoBehaviour
+{
+    [SerializeField] DayNight dayNight;
+    [SerializeField] HealthSystem lancerPrefab;
+    [SerializeField] HealthSystem archerPrefab;
+
+    [Header("Giữ trại (ban ngày)")]
+    public int guardsBase = 2;
+    public float guardsPerDay = 1f;
+    public float guardInterval = 4f;
+    public int stayBase = 1;
+    public float stayPerDay = 1f / 3f;
+
+    [Header("Tốp đánh (ban đêm)")]
+    public int squadBase = 2;
+    public float squadPerDay = 0.5f;
+    public float squadInterval = 12f;
+    public float squadIntervalPerDay = 1f;
+    public float squadIntervalMin = 4f;
+
+    [Header("Archer")]
+    [Range(0f, 1f)] public float archerPerDay = 0.1f;
+    [Range(0f, 1f)] public float archerMax = 0.5f;
+
+    [Min(1)] public int maxAlive = 60;
+
+    class CampState
+    {
+        public readonly List<LaneWalker> guards = new List<LaneWalker>();
+        public float nextGuard, nextSquad;
+    }
+
+    readonly Dictionary<EnemyCamp, CampState> states = new Dictionary<EnemyCamp, CampState>();
+    int alive;
+
+    int Grow(int start, float perDay) => start + Mathf.FloorToInt(perDay * (dayNight.Day - 1));
+    int GuardCap => Grow(guardsBase, guardsPerDay);
+    int StayCount => Grow(stayBase, stayPerDay);
+    int SquadSize => Grow(squadBase, squadPerDay);
+    float SquadDelay => Mathf.Max(squadIntervalMin, squadInterval - squadIntervalPerDay * (dayNight.Day - 1));
+    float ArcherChance => Mathf.Min(archerMax, archerPerDay * (dayNight.Day - 1));
+
+    void OnEnable() => dayNight.NightChanged += HandleNightChanged;
+    void OnDisable() => dayNight.NightChanged -= HandleNightChanged;
+
+    void Update()
+    {
+        foreach (EnemyCamp camp in EnemyCamp.All)
+        {
+            CampState state = StateOf(camp);
+            state.guards.RemoveAll(g => g == null || g.Marching);
+            if (!camp.HasStanding) continue;
+
+            if (!dayNight.IsNight)
+            {
+                if (Time.time < state.nextGuard || state.guards.Count >= GuardCap) continue;
+                state.nextGuard = Time.time + guardInterval;
+                LaneWalker guard = Spawn(camp);
+                if (guard != null) state.guards.Add(guard);
+            }
+            else if (Time.time >= state.nextSquad)
+            {
+                state.nextSquad = Time.time + SquadDelay;
+                for (int i = 0; i < SquadSize; i++)
+                {
+                    LaneWalker soldier = Spawn(camp);
+                    if (soldier != null) soldier.March();
+                }
+            }
+        }
+    }
+
+    void HandleNightChanged(bool night)
+    {
+        if (!night) return;
+        foreach (EnemyCamp camp in EnemyCamp.All)
+        {
+            CampState state = StateOf(camp);
+            state.guards.RemoveAll(g => g == null);
+            for (int i = state.guards.Count - 1; i >= StayCount; i--)
+            {
+                state.guards[i].March();
+                state.guards.RemoveAt(i);
+            }
+            state.nextSquad = Time.time + SquadDelay;
+        }
+    }
+
+    CampState StateOf(EnemyCamp camp)
+    {
+        if (!states.TryGetValue(camp, out CampState state))
+        {
+            state = new CampState();
+            states.Add(camp, state);
+        }
+        return state;
+    }
+
+    LaneWalker Spawn(EnemyCamp camp)
+    {
+        if (alive >= maxAlive) return null;
+        HealthSystem prefab = archerPrefab != null && Random.value < ArcherChance ? archerPrefab : lancerPrefab;
+        if (prefab == null) return null;
+
+        Vector2 at = camp.GuardPost + Random.insideUnitCircle;
+        HealthSystem unit = Instantiate(prefab, at, Quaternion.identity);
+        alive++;
+        unit.OnDied += () => alive--;
+
+        LaneWalker walker = unit.gameObject.AddComponent<LaneWalker>();
+        walker.Init(camp);
+        return walker;
+    }
+}

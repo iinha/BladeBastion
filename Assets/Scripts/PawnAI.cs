@@ -20,11 +20,29 @@ public class PawnAI: CharacterBase
     public float reach = 0.35f;
     private float feetOffset;
     private Collider2D targetBody;
+    float closest, progressTime;
+    WorkPoint skipped;
+    float skipUntil;
     protected override void Awake()
     {
         base.Awake();
         health = GetComponent<HealthSystem>();
         feetOffset = SortByBase.BaseOffset(GetComponent<Collider2D>());
+        if (obstacleLayers == 0) obstacleLayers = LayerMask.GetMask("Default", "AllyBuilding");
+        EnsureFeet();
+    }
+    Collider2D solid;
+    const float BodyWidth = 0.5f, BodyHeight = 0.9f;
+
+    void EnsureFeet()
+    {
+        foreach (Collider2D c in GetComponents<Collider2D>())
+            if (!c.isTrigger) { solid = c; return; }
+        var body = gameObject.AddComponent<CapsuleCollider2D>();
+        float scale = Mathf.Abs(transform.lossyScale.y);
+        body.size = new Vector2(BodyWidth, BodyHeight) / scale;
+        body.offset = new Vector2(0f, (feetOffset + BodyHeight * 0.5f) / scale);
+        solid = body;
     }
     void Start()
     {
@@ -90,6 +108,7 @@ public class PawnAI: CharacterBase
         {
             if (point.taskType != currentTask || point.IsOccupied()) continue;
             if (!InUnlockedZone(point)) continue;
+            if (point == skipped && Time.time < skipUntil) continue;
 
             float sqrDist = ((Vector2)point.transform.position - (Vector2)transform.position).sqrMagnitude;
             if (sqrDist < minSqrDist)
@@ -116,16 +135,66 @@ public class PawnAI: CharacterBase
     {
         BuildGrid grid = BuildGrid.Instance;
         if (grid == null) return true;
-        return grid.ZoneOf(point.transform.position) <= grid.unlockedZones;
+        int land = grid.LandOf(point.transform.position);
+        return land >= 1 && land <= grid.unlockedZones;
     }
     void SetTarget(Transform target)
     {
         currentTarget = target;
         targetBody = target != null ? target.GetComponent<Collider2D>() : null;
+        closest = float.MaxValue;
+        progressTime = Time.time;
+    }
+    bool GaveUp()
+    {
+        float distance = (Goal - Feet).magnitude;
+        if (distance < closest - 0.1f)
+        {
+            closest = distance;
+            progressTime = Time.time;
+            return false;
+        }
+        if (Time.time - progressTime < 3f) return false;
+        skipped = currentWorkPoint;
+        skipUntil = Time.time + 20f;
+        FindNearestAvailableWorkPoint();
+        return true;
     }
     Vector2 Feet => (Vector2)transform.position + Vector2.up * feetOffset;
-    Vector2 Goal => targetBody != null && targetBody.enabled ? targetBody.ClosestPoint(Feet) : (Vector2)currentTarget.position;
-    bool Arrived => (Goal - Feet).sqrMagnitude <= reach * reach;
+    Vector2 Goal
+    {
+        get
+        {
+            if (targetBody == null || !targetBody.enabled) return currentTarget.position;
+            Bounds b = targetBody.bounds;
+            return new Vector2(Mathf.Clamp(Feet.x, b.min.x, b.max.x), b.min.y);
+        }
+    }
+    bool Arrived => (Goal - Feet).sqrMagnitude <= reach * reach
+        || (solid != null && targetBody != null && !targetBody.isTrigger && solid.IsTouching(targetBody));
+
+    [SerializeField] LayerMask obstacleLayers;
+    int detourSide;
+    readonly RaycastHit2D[] castHits = new RaycastHit2D[4];
+
+    Vector2 Steer(Vector2 toGoal)
+    {
+        Vector2 desired = toGoal.normalized;
+        var filter = new ContactFilter2D { useTriggers = false, useLayerMask = true, layerMask = obstacleLayers };
+        int count = solid != null ? solid.Cast(desired, filter, castHits, 0.5f) : 0;
+        RaycastHit2D hit = default;
+        for (int i = 0; i < count; i++)
+            if (hit.collider == null || castHits[i].distance < hit.distance) hit = castHits[i];
+
+        if (hit.collider == null || hit.collider == targetBody || hit.distance >= toGoal.magnitude - reach)
+        {
+            detourSide = 0;
+            return desired;
+        }
+        Vector2 tangent = new Vector2(-hit.normal.y, hit.normal.x);
+        if (detourSide == 0) detourSide = Vector2.Dot(tangent, desired) >= 0f ? 1 : -1;
+        return tangent * detourSide;
+    }
     private void GoToNearestTownHall()
     {
         TownHall nearestBase = null;
@@ -178,6 +247,7 @@ public class PawnAI: CharacterBase
                 }
                 else
                 {
+                    if (GaveUp()) return;
                     MoveAction();
                 }
                 break;
@@ -234,7 +304,7 @@ public class PawnAI: CharacterBase
     }
     protected override void MoveAction()
     {
-        Vector2 direction = (Goal - Feet).normalized;
+        Vector2 direction = Steer(Goal - Feet);
         rb.linearVelocity = direction * moveSpeed;
         animator.SetFloat("Speed",rb.linearVelocity.magnitude);
         if (Mathf.Abs(direction.x) > 0.01f)

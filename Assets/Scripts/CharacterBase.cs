@@ -7,6 +7,7 @@ public abstract class CharacterBase : MonoBehaviour
     public float interactRange=1f;
     public float moveSpeed=2f;
     protected Transform currentTarget;
+    public LaneWalker Walker { get; set; }
     protected Rigidbody2D rb;
     protected Animator animator;
 
@@ -32,6 +33,10 @@ public abstract class CharacterBase : MonoBehaviour
                 MoveAction();
             }
         }
+        else if (Walker != null && Walker.TryGetDestination(transform.position, out Vector2 point))
+        {
+            WalkTo(point);
+        }
         else
         {
             rb.linearVelocity = Vector2.zero;
@@ -47,6 +52,7 @@ public abstract class CharacterBase : MonoBehaviour
 
         foreach (Collider2D target in targetsInRange)
         {
+            if (Walker != null && !Walker.Allows(transform.position, target.transform.position)) continue;
             float sqrDist = ((Vector2)target.transform.position - (Vector2)transform.position).sqrMagnitude;
             if (sqrDist < minSqrDist)
             {
@@ -56,6 +62,18 @@ public abstract class CharacterBase : MonoBehaviour
         }
 
         currentTarget = closestTarget;
+    }
+    protected void WalkTo(Vector2 point)
+    {
+        Vector2 direction = (point - (Vector2)transform.position).normalized;
+        rb.linearVelocity = direction * moveSpeed;
+        animator.SetFloat("Speed", moveSpeed);
+        if (Mathf.Abs(direction.x) > 0.01f)
+        {
+            Vector3 scale = transform.localScale;
+            scale.x = Mathf.Abs(scale.x) * Mathf.Sign(direction.x);
+            transform.localScale = scale;
+        }
     }
     protected abstract void MoveAction();
     protected abstract void InteractAction();

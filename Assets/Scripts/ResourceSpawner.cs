@@ -65,7 +65,7 @@ public class ResourceSpawner : MonoBehaviour
         trees = gold = 0;
         foreach (WorkPoint point in WorkPoint.AllWorkPoints)
         {
-            if (BuildGrid.Instance.ZoneOf(point.transform.position) != zone) continue;
+            if (BuildGrid.Instance.LandOf(point.transform.position) != zone) continue;
             if (point.taskType == TaskType.ChopWood) trees++;
             else if (point.taskType == TaskType.MineGold) gold++;
         }
@@ -100,7 +100,7 @@ public class ResourceSpawner : MonoBehaviour
     {
         var anchors = new List<Vector2Int>();
         foreach (WorkPoint point in WorkPoint.AllWorkPoints)
-            if (point.taskType == type && BuildGrid.Instance.ZoneOf(point.transform.position) == zone)
+            if (point.taskType == type && BuildGrid.Instance.LandOf(point.transform.position) == zone)
                 anchors.Add(Vector2Int.FloorToInt(point.transform.position));
         return anchors;
     }

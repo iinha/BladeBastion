@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 3251056382678032320}
   - component: {fileID: 7637056466261648050}
   - component: {fileID: 8428450944944122491}
+  - component: {fileID: 3826652933882948317}
   m_Layer: 11
   m_Name: Tower
   m_TagString: Untagged
@@ -173,6 +174,18 @@ MonoBehaviour:
   unitsPerHire: 1
   maxAlive: 3
   startingUnits: []
+--- !u!114 &3826652933882948317
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1068515104159625089}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fd371df1b8fe2b24e88a1c1f47412fc4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &1114522159040566545
 GameObject:
   m_ObjectHideFlags: 0

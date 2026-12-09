@@ -9,6 +9,7 @@ public class EnemyCamp : MonoBehaviour
     [SerializeField] Transform lane;
     [SerializeField] CampBuilding[] growTemplates;
     [Min(0)] public int maxBuildings = 6;
+    public bool rebuilds = true;
     [Min(1f)] public float growInterval = 180f;
     public float growRadius = 6f;
     [SerializeField] LayerMask unitLayers;
@@ -21,6 +22,16 @@ public class EnemyCamp : MonoBehaviour
     public IReadOnlyList<Vector2> Route => route;
     public Vector2 GuardPost => route.Count > 0 ? route[0] : (Vector2)transform.position;
 
+    public bool HasStanding
+    {
+        get
+        {
+            foreach (CampBuilding b in buildings)
+                if (b != null && b.IsStanding) return true;
+            return false;
+        }
+    }
+
     void Reset()
     {
         unitLayers = LayerMask.GetMask("AllyHurt", "EnemyHurt");
@@ -31,6 +42,7 @@ public class EnemyCamp : MonoBehaviour
         if (lane != null)
             foreach (Transform point in lane) route.Add(point.position);
         buildings.AddRange(GetComponentsInChildren<CampBuilding>(true));
+        foreach (CampBuilding b in buildings) b.rebuild = rebuilds;
     }
 
     void OnEnable() => All.Add(this);
@@ -51,6 +63,7 @@ public class EnemyCamp : MonoBehaviour
 
     void TryGrow()
     {
+        if (!rebuilds) return;
         if (growTemplates == null || growTemplates.Length == 0) return;
         CampBuilding template = growTemplates[Random.Range(0, growTemplates.Length)];
         if (template == null || !template.TryGetComponent(out BoxCollider2D box)) return;

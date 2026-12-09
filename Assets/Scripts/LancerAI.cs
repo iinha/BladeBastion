@@ -35,7 +35,12 @@ public class LancerAI : CharacterBase
 
         if (targetCollider == null)
         {
-            IdleAction();
+            if (Walker != null && Walker.TryGetDestination(transform.position, out Vector2 point))
+            {
+                animator.ResetTrigger("Attack");
+                WalkTo(point);
+            }
+            else IdleAction();
             return;
         }
 

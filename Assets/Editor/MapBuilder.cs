@@ -524,6 +524,7 @@ public static class MapBuilder
 
             var enemyCamp = camp.gameObject.AddComponent<EnemyCamp>();
             enemyCamp.zone = map.grass.TryGetValue(lane.points[0], out int zone) ? zone : 1;
+            enemyCamp.rebuilds = enemyCamp.zone != 1;
             var so = new SerializedObject(enemyCamp);
             so.FindProperty("lane").objectReferenceValue = lanes != null ? lanes.Find("Lane" + suffix) : null;
             SetArray(so.FindProperty("growTemplates"), tower, house);
@@ -549,6 +550,7 @@ public static class MapBuilder
             var box = go.AddComponent<BoxCollider2D>();
             box.size = spec.colliderSize;
             box.offset = spec.colliderOffset;
+            box.includeLayers = LayerMask.GetMask("AllyHurt");
             go.AddComponent<SortByBase>();
             var health = go.AddComponent<HealthSystem>();
             health.maxHealth = health.currentHealth = spec.health;

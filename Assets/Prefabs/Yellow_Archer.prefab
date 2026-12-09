@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 520620958369717390}
   - component: {fileID: 7556933858300639874}
   - component: {fileID: 910824406644763790}
+  - component: {fileID: 3685230617882044956}
   m_Layer: 7
   m_Name: Yellow_Archer
   m_TagString: Untagged
@@ -81,7 +82,7 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 5
+  m_SortingOrder: 0
   m_Sprite: {fileID: 7257567913506708742, guid: ea299bf4e13104b7baac745f77dd10c8, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
@@ -225,6 +226,18 @@ MonoBehaviour:
   firePoint: {fileID: 1675342184974838253}
   attackCooldown: 1.5
   attackDuration: 0.8
+--- !u!114 &3685230617882044956
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 507234533043073048}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fd371df1b8fe2b24e88a1c1f47412fc4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &5647792611757370257
 GameObject:
   m_ObjectHideFlags: 0

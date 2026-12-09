@@ -7,6 +7,7 @@ public class CampBuilding : MonoBehaviour
     [Min(0)] public int woodLoot = 30;
     [Min(0)] public int goldLoot = 20;
     [Min(1f)] public float rebuildTime = 90f;
+    public bool rebuild = true;
     [SerializeField] GameObject dustPrefab;
     [SerializeField] LayerMask unitLayers;
 
@@ -42,6 +43,11 @@ public class CampBuilding : MonoBehaviour
         ResourceManager.Instance.AddWood(woodLoot);
         ResourceManager.Instance.AddGold(goldLoot);
         Dust();
+        if (!rebuild)
+        {
+            Destroy(gameObject);
+            return;
+        }
         SetStanding(false);
         StartCoroutine(Rebuild());
     }
