@@ -26,6 +26,7 @@ public class PlayerController : MonoBehaviour
     private HealthSystem health;
     private Vector2 direction;
     private float nextAttackTime = 0f;
+    private float respawnTime = 0f;
     void Awake()
     {
         animator=GetComponent<Animator>();
@@ -90,8 +91,16 @@ public class PlayerController : MonoBehaviour
         animator.ResetTrigger("Attack");
         animator.SetFloat("Speed", 0);
         SetVisible(false);
+        respawnTime = Time.time + respawnDelay;
         StartCoroutine(RespawnRoutine());
     }
+    // Cho UI đọc, giống CooldownLeft: 1 lúc vừa chết, về 0 lúc hồi sinh. Còn sống thì 0.
+    public float RespawnLeft => health.IsDead
+        ? Mathf.Clamp01((respawnTime - Time.time) / Mathf.Max(respawnDelay, 0.01f))
+        : 0f;
+    public int RespawnSeconds => health.IsDead
+        ? Mathf.CeilToInt(Mathf.Max(0f, respawnTime - Time.time))
+        : 0;
     IEnumerator RespawnRoutine()
     {
         yield return new WaitForSeconds(respawnDelay);

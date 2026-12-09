@@ -25,7 +25,13 @@ public class Hud : MonoBehaviour
     [SerializeField] Color nightColor = Color.white;
     [SerializeField] Color warnColor = new Color(0.75f, 0.16f, 0.12f);
 
+    [Header("Hồi sinh")]
+    [SerializeField] Image respawnFill;
+    [SerializeField] TMP_Text respawnText;
+
+    PlayerController hero;
     int shownSecond = -1;
+    int shownRespawn = -1;
     int shownWood = -1;
     int shownGold = -1;
     void Start()
@@ -40,10 +46,14 @@ public class Hud : MonoBehaviour
         RefreshResources();
         RefreshHealth(player.currentHealth, player.maxHealth);
         RefreshNight(dayNight.IsNight);
-        
+
+        hero = player.GetComponent<PlayerController>();
+        RefreshRespawn();
     }
         void Update()
     {
+        RefreshRespawn();
+
         int second = Mathf.Max(0, Mathf.CeilToInt(dayNight.TimeLeft));
         if (second == shownSecond) return;
 
@@ -94,6 +104,19 @@ public class Hud : MonoBehaviour
     void RefreshHealth(int current, int max)
     {
         healthFill.fillAmount = (float) current/max;
+    }
+    // Giống nút kiếm: lớp tối phủ kín Avatar lúc Tướng chết rồi quét vòng về 0.
+    void RefreshRespawn()
+    {
+        if (hero == null || respawnFill == null) return;
+
+        respawnFill.fillAmount = hero.RespawnLeft;
+
+        int second = hero.RespawnSeconds;
+        if (second == shownRespawn || respawnText == null) return;
+        shownRespawn = second;
+        respawnText.gameObject.SetActive(second > 0);
+        respawnText.text = second.ToString();
     }
     void RefreshNight(bool night)
     {
