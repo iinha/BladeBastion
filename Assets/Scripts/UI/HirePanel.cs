@@ -49,29 +49,23 @@ public class HirePanel : MonoBehaviour
     }
     void Update()
     {
-        // Nhà đang chọn bị địch phá thì đóng bảng.
         if (current == null && !ReferenceEquals(current, null)) Show(null);
 
         if (TryGetTap(out Vector2 screen)) HandleTap(screen);
     }
 
-    // Xử lý một lần bấm theo bảng quy tắc.
     void HandleTap(Vector2 screen)
     {
         GameObject ui = UiAt(screen);
         if (ui != null)
         {
-            // Trong bảng thuê: để nút tự xử lý. UI khác (joystick, kiếm, búa, HUD): đóng.
             if (!ui.transform.IsChildOf(panel.transform)) Show(null);
             return;
         }
-        // Ngoài UI: trúng nhà khác thì chuyển sang nhà đó, trúng chỗ trống (null) thì đóng.
-        // Trúng đúng nhà đang chọn thì không làm gì.
         HireBuilding tapped = BuildingAt(screen);
         if (tapped != current) Show(tapped);
     }
 
-    // Lấy một lần chạm mới. Chạm thật được xét trước, chuột chỉ dùng khi thử trên máy tính.
     bool TryGetTap(out Vector2 screen)
     {
         for (int i = 0; i < Input.touchCount; i++)
@@ -89,8 +83,6 @@ public class HirePanel : MonoBehaviour
         screen = default;
         return false;
     }
-
-    // UI trên cùng tại điểm bấm, không có thì trả về null.
     GameObject UiAt(Vector2 screen)
     {
         EventSystem events = EventSystem.current;
@@ -104,7 +96,6 @@ public class HirePanel : MonoBehaviour
         return null;
     }
 
-    // Nhà tại điểm bấm. Hai nhà đè lên nhau thì lấy nhà đứng thấp hơn (nằm phía trước).
     HireBuilding BuildingAt(Vector2 screen)
     {
         Camera cam = Camera.main;
@@ -129,7 +120,6 @@ public class HirePanel : MonoBehaviour
         Refresh();
     }
 
-    // Đặt viền trùng với hình nhà đang chọn. Không có nhà thì tắt viền.
     void ShowOutline(HireBuilding building)
     {
         if (outline == null) return;
@@ -143,7 +133,7 @@ public class HirePanel : MonoBehaviour
         outline.flipX = look.flipX;
         outline.flipY = look.flipY;
         outline.sortingLayerID = look.sortingLayerID;
-        outline.sortingOrder = look.sortingOrder + 1;   // vẽ đè lên nhà; phần thân đã bị shader bỏ nên không che nhà
+        outline.sortingOrder = look.sortingOrder + 1;   
     }
     void UsePawnButton(TaskType task)
     {

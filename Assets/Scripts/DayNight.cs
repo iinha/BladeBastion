@@ -14,7 +14,10 @@ public class DayNight : MonoBehaviour
     [SerializeField] Color nightColor = new Color(0.35f, 0.4f, 0.7f);
     [SerializeField] float fadeTime = 3f;
 
-    public event Action<bool> NightChanged; 
+    public event Action<bool> NightChanged;
+    public event Action<int> DayStarted;          // báo khi sang ngày mới, kèm số ngày
+
+    public int Day { get; private set; } = 1;     // ngày đầu tiên là ngày 1
 
     public bool IsNight { get; private set; }
     public float TimeLeft { get; private set; }
@@ -47,6 +50,8 @@ public class DayNight : MonoBehaviour
     {
         IsNight = night;
         TimeLeft = night ? nightLength : dayLength;
+        if (!night) Day++;                        // hết đêm là sang ngày mới
         NightChanged?.Invoke(night);
+        if (!night) DayStarted?.Invoke(Day);
     }
 }

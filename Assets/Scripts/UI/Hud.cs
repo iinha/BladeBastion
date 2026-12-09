@@ -13,6 +13,7 @@ public class Hud : MonoBehaviour
     [SerializeField] TMP_Text wood;
     [SerializeField] TMP_Text gold;
     [SerializeField] TMP_Text clock;
+    [SerializeField] TMP_Text dayText;   
     [SerializeField] Button callNightButton;
 
     [Header("Đồng hồ")]
@@ -33,6 +34,8 @@ public class Hud : MonoBehaviour
         ResourceManager.Instance.Changed += RefreshResources;
         player.OnHealthChanged += RefreshHealth;
         dayNight.NightChanged += RefreshNight;
+        dayNight.DayStarted += RefreshDay;
+        RefreshDay(dayNight.Day);
 
         RefreshResources();
         RefreshHealth(player.currentHealth, player.maxHealth);
@@ -56,7 +59,14 @@ public class Hud : MonoBehaviour
             ResourceManager.Instance.Changed -= RefreshResources;
         }    
         if (player!=null) player.OnHealthChanged -= RefreshHealth;
-        if (dayNight!=null) dayNight.NightChanged -= RefreshNight;    
+        if (dayNight!=null) dayNight.NightChanged -= RefreshNight;
+        if (dayNight != null) dayNight.DayStarted -= RefreshDay;
+    }
+    void RefreshDay(int day)
+    {
+        if (dayText == null) return;       
+        dayText.text = $"Ngày {day}";
+        if (day > 1) StartCoroutine(Pop(dayText.transform));   
     }
     void RefreshResources()
     {
