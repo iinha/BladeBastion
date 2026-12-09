@@ -1,0 +1,163 @@
+using System;
+using System.Collections;
+using UnityEngine;
+using UnityEngine.UI;
+
+[Serializable]
+public class BuildOption
+{
+    public GameObject prefab;
+    public Vector2Int size = new Vector2Int(2, 2); 
+    public int woodCost;
+    public int goldCost;
+    public Button button;
+    public PriceTag price;
+}
+public class BuildMenu : MonoBehaviour
+{
+    enum Step { Idle, Choosing, Placing }
+
+    [SerializeField] HealthSystem player;
+    [SerializeField] BuildOption[] options;
+
+    [Header("UI")]
+    [SerializeField] Button hammerButton;
+    [SerializeField] GameObject panel;
+    [SerializeField] Button confirmButton;
+    [SerializeField] Button cancelButton;
+
+    [Header("Trong thế giới")]
+    [SerializeField] SpriteRenderer area; 
+    [SerializeField] SpriteRenderer ghost; 
+    [SerializeField] GameObject dustPrefab;
+    [SerializeField] float hiddenTime = 0.3f;
+
+    readonly Color good = new Color(0.3f, 1f, 0.3f, 0.4f);
+    readonly Color bad = new Color(1f, 0.2f, 0.2f, 0.4f);
+
+    Step step;
+    BuildOption chosen;
+    Vector2Int corner;
+
+    void Start()
+    {
+        hammerButton.onClick.AddListener(ToggleChoosing);
+        confirmButton.onClick.AddListener(Place);
+        cancelButton.onClick.AddListener(() => SetStep(Step.Idle));
+        foreach (BuildOption option in options)
+            option.button.onClick.AddListener(() => Choose(option));
+        SetStep(Step.Idle);
+    }
+
+    void Update()
+    {
+        if (player.IsDead && step != Step.Idle) SetStep(Step.Idle);
+
+        if (step == Step.Placing)
+        {
+            MovePreview();
+            return;
+        }
+
+        bool onGrass = !player.IsDead
+            && BuildGrid.Instance.CanBuild(FeetCell(), Vector2Int.one);
+        hammerButton.SetUsable(onGrass); 
+        if (!onGrass && step == Step.Choosing) SetStep(Step.Idle);
+
+        if (step == Step.Choosing)
+            foreach (BuildOption option in options)
+            {
+                option.button.SetUsable(CanAfford(option));
+                option.price.Show(option.woodCost, option.goldCost);
+            }
+    }
+
+    void ToggleChoosing()
+    {
+        SetStep(step == Step.Choosing ? Step.Idle : Step.Choosing);
+    }
+
+    void Choose(BuildOption option)
+    {
+        chosen = option;
+        ghost.sprite = option.prefab.GetComponent<SpriteRenderer>().sprite;
+        area.transform.localScale = new Vector3(option.size.x, option.size.y, 1f);
+        SetStep(Step.Placing);
+        MovePreview();
+    }
+    void SetStep(Step next)
+    {
+        step = next;
+        bool placing = step == Step.Placing;
+        panel.SetActive(step == Step.Choosing);
+        confirmButton.gameObject.SetActive(placing);
+        cancelButton.gameObject.SetActive(placing);
+        area.gameObject.SetActive(placing);
+        ghost.gameObject.SetActive(placing);
+        hammerButton.gameObject.SetActive(!placing);
+    }
+
+    void MovePreview()
+    {
+        corner = CornerBesidePlayer(chosen.size);
+        bool fits = BuildGrid.Instance.CanBuild(corner, chosen.size);
+        area.transform.position = Center();
+        area.color = fits ? good : bad;
+        ghost.transform.position = BuildingPosition();
+        confirmButton.SetUsable(fits && CanAfford(chosen));
+    }
+
+    void Place()
+    {
+        if (!BuildGrid.Instance.CanBuild(corner, chosen.size)) return;
+        var wallet = ResourceManager.Instance;
+        if (!wallet.SpendResources(chosen.woodCost, chosen.goldCost)) return;
+
+        Vector3 spot = BuildingPosition();
+        GameObject building = Instantiate(chosen.prefab, spot, Quaternion.identity);
+        SpriteRenderer look = building.GetComponent<SpriteRenderer>();
+        BuildGrid.Instance.AddObstacle(look);
+
+        GameObject dust = Instantiate(dustPrefab, Center(), Quaternion.identity);
+        Destroy(dust, 0.8f);
+        StartCoroutine(Reveal(look));
+        SetStep(Step.Idle);
+    }
+    IEnumerator Reveal(SpriteRenderer look)
+    {
+        look.enabled = false;
+        yield return new WaitForSeconds(hiddenTime);
+        if (look != null) look.enabled = true;
+    }
+
+    bool CanAfford(BuildOption option)
+    {
+        return ResourceManager.Instance.CanAfford(option.woodCost, option.goldCost);
+    }
+
+    Vector2Int FeetCell()
+    {
+        Vector2 feet = (Vector2)player.transform.position + Vector2.down * 0.4f;
+        return Vector2Int.FloorToInt(feet);
+    }
+    Vector2Int CornerBesidePlayer(Vector2Int size)
+    {
+        float x = player.transform.position.x;
+        bool right = player.transform.localScale.x > 0f;
+        int cornerX = right
+            ? Mathf.CeilToInt(x + 0.45f)
+            : Mathf.FloorToInt(x - 0.45f) - size.x;
+        return new Vector2Int(cornerX, FeetCell().y);
+    }
+
+    Vector3 Center()
+    {
+        Vector2 half = (Vector2)chosen.size * 0.5f;
+        return corner + half;
+    }
+    Vector3 BuildingPosition()
+    {
+        Vector2 offset = chosen.prefab.GetComponent<Collider2D>().offset;
+        return Center() - (Vector3)offset;
+    }
+}
