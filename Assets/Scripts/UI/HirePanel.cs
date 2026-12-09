@@ -36,6 +36,11 @@ public class HirePanel : MonoBehaviour
         soldierButton.onClick.AddListener(()=>current.TryHire());
         if (toWoodButton != null) toWoodButton.onClick.AddListener(() => MovePawn(TaskType.ChopWood));
         if (toGoldButton != null) toGoldButton.onClick.AddListener(() => MovePawn(TaskType.MineGold));
+        axeButton.AddTapSound();
+        pickaxeButton.AddTapSound();
+        soldierButton.AddTapSound();
+        toWoodButton.AddTapSound();
+        toGoldButton.AddTapSound();
         ResourceManager.Instance.Changed += Refresh;
         if (outline != null && BuildGrid.Instance != null) BuildGrid.Instance.RemoveObstacle(outline);
         Show(null);

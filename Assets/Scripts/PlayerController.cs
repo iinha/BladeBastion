@@ -74,6 +74,7 @@ public class PlayerController : MonoBehaviour
         if (health.IsDead||Time.time <nextAttackTime) return;
         nextAttackTime = Time.time + attackCooldown;
         animator.SetTrigger("Attack");
+        AudioManager.Instance.PlaySound("slash");
         StartCoroutine(SwingRoutine());
     }
     IEnumerator SwingRoutine()

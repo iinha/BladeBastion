@@ -339,6 +339,7 @@ public class PawnAI: CharacterBase
                 if (harvested>0){
                     carriedType = currentTask;
                     currentCarriedAmount += harvested;
+                    AudioManager.Instance.PlaySound(currentTask == TaskType.ChopWood ? "tree_hit" : "gold_mine");
                 }
             }
         }

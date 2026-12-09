@@ -23,6 +23,7 @@ public class HealthSystem : MonoBehaviour
         OnHealthChanged?.Invoke(currentHealth, maxHealth);
 
         if (currentHealth == 0) Die();
+        else AudioManager.Instance.PlaySound("hit");
     }
 
     public void ResetHealth()
@@ -34,6 +35,7 @@ public class HealthSystem : MonoBehaviour
     private void Die()
     {
         isDead = true;
+        AudioManager.Instance.PlaySound("die");
         OnDied?.Invoke();
         if (destroyOnDeath) Destroy(gameObject);
     }

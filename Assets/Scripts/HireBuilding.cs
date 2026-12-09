@@ -75,6 +75,7 @@ public class HireBuilding : MonoBehaviour
             if(unit.TryGetComponent(out PawnAI pawn)) pawn.startTask = task;
             Register(unit);
         }
+        AudioManager.Instance.PlaySound("summon");
         Changed?.Invoke();
         return true;
     }

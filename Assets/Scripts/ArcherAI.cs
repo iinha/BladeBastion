@@ -28,6 +28,7 @@ public class ArcherAI : CharacterBase
         Vector2 aimPoint = targetCollider.bounds.center;
         ArrowProjectile arrow = Instantiate (arrowPrefab, firePoint.position, Quaternion.identity);
         arrow.Launch(aimPoint);
+        AudioManager.Instance.PlaySound("archer_shoot");
     }
     protected override void IdleAction()
     {

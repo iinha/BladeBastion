@@ -15,6 +15,7 @@ public class GameResult : MonoBehaviour
         Time.timeScale = 1f; 
         panel.SetActive(false);
         restartButton.onClick.AddListener(Restart);
+        restartButton.AddTapSound();
         home.OnDied += Lose;
     }
     void OnDestroy()

@@ -11,4 +11,9 @@ public static class UiTools
             group.alpha = usable ? 1f :0.4f;
         }
     }
+
+    public static void AddTapSound(this Button button)
+    {
+        if (button != null) button.onClick.AddListener(() => AudioManager.Instance.PlaySound("tap"));
+    }
 }

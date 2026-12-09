@@ -37,6 +37,7 @@ public class Hud : MonoBehaviour
     void Start()
     {
         callNightButton.onClick.AddListener(dayNight.CallNight);
+        callNightButton.AddTapSound();
         ResourceManager.Instance.Changed += RefreshResources;
         player.OnHealthChanged += RefreshHealth;
         dayNight.NightChanged += RefreshNight;

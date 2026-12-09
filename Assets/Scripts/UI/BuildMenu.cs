@@ -53,7 +53,13 @@ public class BuildMenu : MonoBehaviour
         confirmButton.onClick.AddListener(Place);
         cancelButton.onClick.AddListener(() => SetStep(Step.Idle));
         foreach (BuildOption option in options)
+        {
             option.button.onClick.AddListener(() => Choose(option));
+            option.button.AddTapSound();
+        }
+        hammerButton.AddTapSound();
+        confirmButton.AddTapSound();
+        cancelButton.AddTapSound();
         SetStep(Step.Idle);
     }
 

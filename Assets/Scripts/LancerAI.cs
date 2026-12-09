@@ -86,6 +86,7 @@ public class LancerAI : CharacterBase
 
         animator.SetInteger("AttackDir", attackDir);
         animator.SetTrigger("Attack");
+        AudioManager.Instance.PlaySound("slash");
     }
 
     protected override void IdleAction()
