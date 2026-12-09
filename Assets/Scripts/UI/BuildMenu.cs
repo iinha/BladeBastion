@@ -41,6 +41,12 @@ public class BuildMenu : MonoBehaviour
 
     void Start()
     {
+        if (!HasAllReferences())
+        {
+            if (hammerButton != null) hammerButton.gameObject.SetActive(false);
+            enabled = false;
+            return;
+        }
         hammerButton.onClick.AddListener(ToggleChoosing);
         confirmButton.onClick.AddListener(Place);
         cancelButton.onClick.AddListener(() => SetStep(Step.Idle));
@@ -70,6 +76,35 @@ public class BuildMenu : MonoBehaviour
                 option.button.SetUsable(CanAfford(option));
                 option.price.Show(option.woodCost, option.goldCost);
             }
+    }
+
+    // Thiếu ô nào trong Inspector thì báo rõ tên ô, tắt menu xây thay vì để lỗi giữa chừng.
+    bool HasAllReferences()
+    {
+        var missing = new System.Collections.Generic.List<string>();
+        if (player == null) missing.Add("player");
+        if (hammerButton == null) missing.Add("hammerButton");
+        if (panel == null) missing.Add("panel");
+        if (confirmButton == null) missing.Add("confirmButton");
+        if (cancelButton == null) missing.Add("cancelButton");
+        if (area == null) missing.Add("area");
+        if (ghost == null) missing.Add("ghost");
+        if (dustPrefab == null) missing.Add("dustPrefab");
+        if (options == null || options.Length == 0) missing.Add("options (chưa có công trình nào)");
+        else
+            for (int i = 0; i < options.Length; i++)
+            {
+                BuildOption o = options[i];
+                if (o.prefab == null) missing.Add($"options[{i}].prefab");
+                else if (o.prefab.GetComponent<SpriteRenderer>() == null || o.prefab.GetComponent<Collider2D>() == null)
+                    missing.Add($"options[{i}].prefab cần có SpriteRenderer và Collider2D");
+                if (o.button == null) missing.Add($"options[{i}].button");
+                if (o.price == null) missing.Add($"options[{i}].price");
+            }
+
+        if (missing.Count == 0) return true;
+        Debug.LogError($"BuildMenu tắt vì thiếu: {string.Join(", ", missing)}", this);
+        return false;
     }
 
     void ToggleChoosing()

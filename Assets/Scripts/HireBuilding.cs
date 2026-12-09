@@ -2,7 +2,6 @@ using UnityEngine;
 using System;
 using System.Collections.Generic;
 using Random = UnityEngine.Random;
-using System.Threading;
 
 [RequireComponent (typeof(Collider2D))]
 public class HireBuilding : MonoBehaviour
@@ -30,7 +29,17 @@ public class HireBuilding : MonoBehaviour
     void Awake()
     {
         body = GetComponent<Collider2D>();
-        HiresPawns = unitPrefab.GetComponent<PawnAI>() !=null;
+        if (unitPrefab == null)
+        {
+            Debug.LogError($"{name}: chưa kéo prefab lính vào unitPrefab.", this);
+        }
+        else
+        {
+            HiresPawns = unitPrefab.GetComponent<PawnAI>() != null;
+            // Object trong scene có scene hợp lệ, prefab trong Assets thì không.
+            if (unitPrefab.gameObject.scene.IsValid())
+                Debug.LogWarning($"{name}: unitPrefab đang là lính trong scene. Con này chết thì không thuê được nữa. Hãy kéo prefab từ Assets/Prefabs vào.", this);
+        }
         foreach (HealthSystem unit in startingUnits)
         {
             if (unit !=null ) Register(unit);
@@ -44,7 +53,7 @@ public class HireBuilding : MonoBehaviour
     }
     public bool TryHire(TaskType task = TaskType.None)
     {
-        if (!HasRoom) return false;
+        if (unitPrefab == null || !HasRoom) return false;
         if (!ResourceManager.Instance.SpendResources(woodCost, goldCost)) return false;
         for (int i=0; i<unitsPerHire; i++)
         {

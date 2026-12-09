@@ -20,7 +20,6 @@ public class HealthSystem : MonoBehaviour
         if (isDead || damageAmount <= 0) return;
 
         currentHealth = Mathf.Max(currentHealth - damageAmount, 0);
-        Debug.Log($"{name} còn {currentHealth}/{maxHealth} máu", this);
         OnHealthChanged?.Invoke(currentHealth, maxHealth);
 
         if (currentHealth == 0) Die();

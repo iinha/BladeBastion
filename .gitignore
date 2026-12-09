@@ -26,6 +26,8 @@
 /[Aa]ssets/Plugins/Editor/JetBrains*
 
 .claude/
+# File khoá tạm của Word/Excel khi đang mở tài liệu
+~$*
 # Visual Studio cache directory
 .vs/
 

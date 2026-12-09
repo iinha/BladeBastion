@@ -17,7 +17,6 @@ public class HitBox : MonoBehaviour
     }
     void OnTriggerEnter2D(Collider2D collision)
     {
-        Debug.Log($"[CHẠM] {collision.name}, layer {LayerMask.LayerToName(collision.gameObject.layer)}", this);
         HealthSystem health = collision.GetComponentInParent<HealthSystem>();
         if (health != null && hitTargets.Add(health))
         {

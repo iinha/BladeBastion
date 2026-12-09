@@ -16,6 +16,12 @@ public class PawnAI: CharacterBase
     private PawnState currentState = PawnState.Idle;
     private WorkPoint currentWorkPoint;
     private int currentCarriedAmount = 0;
+    private HealthSystem health;
+    protected override void Awake()
+    {
+        base.Awake();
+        health = GetComponent<HealthSystem>();
+    }
     void Start()
     {
         AssignTask(startTask);
@@ -42,7 +48,7 @@ public class PawnAI: CharacterBase
     }
     bool IsDoing(TaskType task)
     {
-        return currentTask == task && !GetComponent<HealthSystem>().IsDead;
+        return currentTask == task && (health == null || !health.IsDead);
     }
     protected override void FindClosestTarget (){}
     public void AssignTask (TaskType newTask)
@@ -214,9 +220,11 @@ public class PawnAI: CharacterBase
         Vector2 direction = ((Vector2)currentTarget.position - (Vector2)transform.position).normalized;
         rb.linearVelocity = direction * moveSpeed;
         animator.SetFloat("Speed",rb.linearVelocity.magnitude);
-        if (direction.x != 0)
+        if (Mathf.Abs(direction.x) > 0.01f)
         {
-            transform.localScale = new Vector3(Mathf.Sign(direction.x),1,1);
+            Vector3 scale = transform.localScale;
+            scale.x = Mathf.Abs(scale.x) * Mathf.Sign(direction.x);
+            transform.localScale = scale;
         }
     }
     protected override void IdleAction()

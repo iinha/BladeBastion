@@ -28,7 +28,11 @@ public class DayNight : MonoBehaviour
     void Update()
     {
         TimeLeft -= Time.deltaTime;
-        if (TimeLeft <= 0f || Input.GetKeyDown(KeyCode.N)) SetNight(!IsNight);
+        bool skip = false;
+#if UNITY_EDITOR
+        skip = Input.GetKeyDown(KeyCode.N); // Phím test, bản build không có.
+#endif
+        if (TimeLeft <= 0f || skip) SetNight(!IsNight);
 
         float target = IsNight ? 1f : 0f;
         darkness = Mathf.MoveTowards(darkness, target, Time.deltaTime / fadeTime);
