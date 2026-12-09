@@ -549,6 +549,7 @@ public static class MapBuilder
             var box = go.AddComponent<BoxCollider2D>();
             box.size = spec.colliderSize;
             box.offset = spec.colliderOffset;
+            go.AddComponent<SortByBase>();
             var health = go.AddComponent<HealthSystem>();
             health.maxHealth = health.currentHealth = spec.health;
             health.destroyOnDeath = false;

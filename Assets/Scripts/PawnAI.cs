@@ -17,10 +17,14 @@ public class PawnAI: CharacterBase
     private WorkPoint currentWorkPoint;
     private int currentCarriedAmount = 0;
     private HealthSystem health;
+    public float reach = 0.35f;
+    private float feetOffset;
+    private Collider2D targetBody;
     protected override void Awake()
     {
         base.Awake();
         health = GetComponent<HealthSystem>();
+        feetOffset = SortByBase.BaseOffset(GetComponent<Collider2D>());
     }
     void Start()
     {
@@ -99,7 +103,7 @@ public class PawnAI: CharacterBase
         {
             currentWorkPoint = bestPoint;
             currentWorkPoint.AssignPawn(this);
-            currentTarget = currentWorkPoint.transform;
+            SetTarget(currentWorkPoint.transform);
             currentState = PawnState.MovingToWork;
         }
         else
@@ -114,6 +118,14 @@ public class PawnAI: CharacterBase
         if (grid == null) return true;
         return grid.ZoneOf(point.transform.position) <= grid.unlockedZones;
     }
+    void SetTarget(Transform target)
+    {
+        currentTarget = target;
+        targetBody = target != null ? target.GetComponent<Collider2D>() : null;
+    }
+    Vector2 Feet => (Vector2)transform.position + Vector2.up * feetOffset;
+    Vector2 Goal => targetBody != null && targetBody.enabled ? targetBody.ClosestPoint(Feet) : (Vector2)currentTarget.position;
+    bool Arrived => (Goal - Feet).sqrMagnitude <= reach * reach;
     private void GoToNearestTownHall()
     {
         TownHall nearestBase = null;
@@ -131,7 +143,7 @@ public class PawnAI: CharacterBase
 
         if (nearestBase != null)
         {
-            currentTarget = nearestBase.transform;
+            SetTarget(nearestBase.transform);
             currentState = PawnState.ReturnToBase;
         }
         else
@@ -158,8 +170,7 @@ public class PawnAI: CharacterBase
                     FindNearestAvailableWorkPoint();
                     return;
                 }
-                float sqrDistToWork = ((Vector2)currentTarget.position - (Vector2)transform.position).sqrMagnitude;
-                if (sqrDistToWork <= interactRange * interactRange)
+                if (Arrived)
                 {
                     rb.linearVelocity = Vector2.zero;
                     animator.SetFloat("Speed", 0);
@@ -187,8 +198,7 @@ public class PawnAI: CharacterBase
                     GoToNearestTownHall();
                     return;
                 }
-                float sqrDistToBase = ((Vector2)currentTarget.position - (Vector2)transform.position).sqrMagnitude;
-                if (sqrDistToBase <= interactRange * interactRange)
+                if (Arrived)
                 {
                     DeliverResources();
                 }
@@ -213,7 +223,7 @@ public class PawnAI: CharacterBase
         carriedType = TaskType.None;
         if (currentWorkPoint != null && currentWorkPoint.isActiveAndEnabled)
         {
-            currentTarget = currentWorkPoint.transform;
+            SetTarget(currentWorkPoint.transform);
             currentState = PawnState.MovingToWork;
         }
         else
@@ -224,7 +234,7 @@ public class PawnAI: CharacterBase
     }
     protected override void MoveAction()
     {
-        Vector2 direction = ((Vector2)currentTarget.position - (Vector2)transform.position).normalized;
+        Vector2 direction = (Goal - Feet).normalized;
         rb.linearVelocity = direction * moveSpeed;
         animator.SetFloat("Speed",rb.linearVelocity.magnitude);
         if (Mathf.Abs(direction.x) > 0.01f)
