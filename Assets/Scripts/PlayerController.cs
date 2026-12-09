@@ -66,7 +66,7 @@ public class PlayerController : MonoBehaviour
     public float CooldownLeft => Mathf.Clamp01((nextAttackTime-Time.time)/attackCooldown);
     void Attack()
     {
-        if (!Input.GetKeyDown(KeyCode.E)) TryAttack();
+        if (Input.GetKeyDown(KeyCode.E)) TryAttack();
     }
     public void TryAttack()
     {
