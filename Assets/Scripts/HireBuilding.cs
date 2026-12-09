@@ -26,9 +26,12 @@ public class HireBuilding : MonoBehaviour
     public bool HasRoom => Alive + unitsPerHire <= maxAlive;
     public bool HiresPawns {get; private set;}
     Collider2D body;
+    SpriteRenderer look;
+    public SpriteRenderer Look => look;   // HirePanel lấy hình để vẽ viền
     void Awake()
     {
         body = GetComponent<Collider2D>();
+        look = GetComponent<SpriteRenderer>();
         if (unitPrefab == null)
         {
             Debug.LogError($"{name}: chưa kéo prefab lính vào unitPrefab.", this);
@@ -50,6 +53,15 @@ public class HireBuilding : MonoBehaviour
     public float DistanceTo(Vector2 point)
     {
         return Vector2.Distance(body.ClosestPoint(point), point);
+    }
+    // Điểm trên bản đồ có nằm trên hình nhà không. Dùng hình chứ không dùng collider,
+    // vì collider chỉ là phần chân nhà, bấm rất khó trúng.
+    public bool Contains(Vector2 point)
+    {
+        if (look == null) return body.OverlapPoint(point);
+        Bounds b = look.bounds;
+        return point.x >= b.min.x && point.x <= b.max.x
+            && point.y >= b.min.y && point.y <= b.max.y;
     }
     public bool TryHire(TaskType task = TaskType.None)
     {
