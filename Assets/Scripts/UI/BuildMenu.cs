@@ -162,6 +162,7 @@ public class BuildMenu : MonoBehaviour
         GameObject building = Instantiate(chosen.prefab, spot, Quaternion.identity);
         SpriteRenderer look = building.GetComponent<SpriteRenderer>();
         BuildGrid.Instance.AddObstacle(look);
+        BuildGrid.Instance.ClearDecor(corner, chosen.size);
 
         GameObject dust = Instantiate(dustPrefab, Center(), Quaternion.identity);
         Destroy(dust, 0.8f);

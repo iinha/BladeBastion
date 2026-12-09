@@ -27,6 +27,10 @@ public class EnemyDirector : MonoBehaviour
 
     [Min(1)] public int maxAlive = 60;
 
+    [Header("Thưởng khi giết")]
+    [Min(0)] public int goldPerLancer = 2;
+    [Min(0)] public int goldPerArcher = 3;
+
     class CampState
     {
         public readonly List<LaneWalker> guards = new List<LaneWalker>();
@@ -102,13 +106,19 @@ public class EnemyDirector : MonoBehaviour
     LaneWalker Spawn(EnemyCamp camp)
     {
         if (alive >= maxAlive) return null;
-        HealthSystem prefab = archerPrefab != null && Random.value < ArcherChance ? archerPrefab : lancerPrefab;
+        bool archer = archerPrefab != null && Random.value < ArcherChance;
+        HealthSystem prefab = archer ? archerPrefab : lancerPrefab;
         if (prefab == null) return null;
 
         Vector2 at = camp.GuardPost + Random.insideUnitCircle;
         HealthSystem unit = Instantiate(prefab, at, Quaternion.identity);
         alive++;
-        unit.OnDied += () => alive--;
+        int bounty = archer ? goldPerArcher : goldPerLancer;
+        unit.OnDied += () =>
+        {
+            alive--;
+            ResourceManager.Instance.AddGold(bounty);
+        };
 
         LaneWalker walker = unit.gameObject.AddComponent<LaneWalker>();
         walker.Init(camp);

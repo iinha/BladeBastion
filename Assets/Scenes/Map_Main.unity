@@ -38361,7 +38361,7 @@ MonoBehaviour:
   home: {fileID: 1288289665}
   targetTrees: 14
   targetGold: 10
-  interval: 30
+  interval: 15
   fromBase: 8
   fromCamp: 6
   betweenResources: 2

@@ -16,6 +16,8 @@ public class HirePanel : MonoBehaviour
     [SerializeField] GameObject workers;
     [SerializeField] TMP_Text choppersText;
     [SerializeField] TMP_Text minersText;
+    [SerializeField] Button toWoodButton;
+    [SerializeField] Button toGoldButton;
 
     [Header("Nút")]
     [SerializeField] Button axeButton;
@@ -32,6 +34,8 @@ public class HirePanel : MonoBehaviour
         axeButton.onClick.AddListener(()=>UsePawnButton(TaskType.ChopWood));
         pickaxeButton.onClick.AddListener(()=>UsePawnButton(TaskType.MineGold));
         soldierButton.onClick.AddListener(()=>current.TryHire());
+        if (toWoodButton != null) toWoodButton.onClick.AddListener(() => MovePawn(TaskType.ChopWood));
+        if (toGoldButton != null) toGoldButton.onClick.AddListener(() => MovePawn(TaskType.MineGold));
         ResourceManager.Instance.Changed += Refresh;
         if (outline != null && BuildGrid.Instance != null) BuildGrid.Instance.RemoveObstacle(outline);
         Show(null);
@@ -108,6 +112,11 @@ public class HirePanel : MonoBehaviour
         else PawnAI.MoveOne(task);
         Refresh();
     }
+    void MovePawn(TaskType task)
+    {
+        PawnAI.MoveOne(task);
+        Refresh();
+    }
     void Refresh()
     {
         if (current == null) return;
@@ -136,5 +145,7 @@ public class HirePanel : MonoBehaviour
         axeButton.SetUsable(switching ? miners >0 :canHire);
         pickaxeButton.SetUsable(switching ? choppers >0: canHire);
         soldierButton.SetUsable(canHire);
+        if (toWoodButton != null) toWoodButton.SetUsable(miners > 0);
+        if (toGoldButton != null) toGoldButton.SetUsable(choppers > 0);
     }
 }

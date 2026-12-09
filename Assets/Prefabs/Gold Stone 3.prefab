@@ -215,7 +215,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f456603bd1fc61845ab0dc218850e26f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  totalAmount: 30
+  totalAmount: 50
   destroyDelay: 1
 --- !u!114 &5157321920558437906
 MonoBehaviour:

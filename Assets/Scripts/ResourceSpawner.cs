@@ -92,6 +92,7 @@ public class ResourceSpawner : MonoBehaviour
             GameObject instance = Instantiate(prefab, Center(cell), Quaternion.identity, parent);
             SpriteRenderer look = instance.GetComponentInChildren<SpriteRenderer>();
             if (look != null) BuildGrid.Instance.AddObstacle(look);
+            BuildGrid.Instance.ClearDecor(cell, Vector2Int.one);
             return;
         }
     }

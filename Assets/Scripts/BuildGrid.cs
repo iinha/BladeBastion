@@ -18,15 +18,29 @@ public class BuildGrid : MonoBehaviour
     public List<SpriteRenderer> obstacles = new List<SpriteRenderer>();
 
     Tilemap[] lands;
+    Tilemap[] decor;
 
     void Awake()
     {
         Instance = this;
-        lands = new Tilemap[3];
-        for (int i = 0; i < 3; i++)
+        lands = new[] { FindTilemap("Grass_L1"), FindTilemap("Grass_L2"), FindTilemap("Grass_L3") };
+        decor = new[] { FindTilemap("AutoDecor"), FindTilemap("Decor") };
+    }
+
+    Tilemap FindTilemap(string name)
+    {
+        Transform child = transform.Find(name);
+        return child != null ? child.GetComponent<Tilemap>() : null;
+    }
+
+    public void ClearDecor(Vector2Int corner, Vector2Int size)
+    {
+        foreach (Tilemap layer in decor)
         {
-            Transform land = transform.Find("Grass_L" + (i + 1));
-            if (land != null) lands[i] = land.GetComponent<Tilemap>();
+            if (layer == null) continue;
+            for (int x = 0; x < size.x; x++)
+                for (int y = 0; y < size.y; y++)
+                    layer.SetTile(new Vector3Int(corner.x + x, corner.y + y, 0), null);
         }
     }
 
