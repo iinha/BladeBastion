@@ -26,6 +26,7 @@ public class DayNight : MonoBehaviour
     void Start()
     {
         TimeLeft = dayLength;
+        AudioManager.Instance.SetNight(false);
         AudioManager.Instance.ChangeBgm("inn");
     }
 
@@ -52,6 +53,7 @@ public class DayNight : MonoBehaviour
         IsNight = night;
         TimeLeft = night ? nightLength : dayLength;
         if (!night) Day++;                        // hết đêm là sang ngày mới
+        AudioManager.Instance.SetNight(night);
         AudioManager.Instance.ChangeBgm(night ? "war" : "inn");
         NightChanged?.Invoke(night);
         if (!night) DayStarted?.Invoke(Day);

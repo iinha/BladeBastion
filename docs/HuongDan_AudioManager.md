@@ -49,6 +49,7 @@ string dangPhat = AudioManager.Instance.CurrentBgmKey;
 | `summon` | `SFX/summon.ogg` | 1 | 0 | 0.05 |
 | `tap` | `SFX/tap.ogg` | 0.8 | 0 | 0.05 |
 | `tree_hit` | `SFX/tree_hit.ogg` | 0.7 | 0.08 | 0.08 |
+| `lose` | `Art/Music/e_retro_lose3.ogg` | 1 | 0 | 0.05 |
 
 ## 4. Ý nghĩa các field trong Inspector
 
@@ -70,6 +71,7 @@ Mỗi phần tử trong `Bgms` / `Sfxs`:
 | `Volume` | Âm lượng riêng của âm đó (nhân với volume tổng). |
 | `Pitch Random` | Lệch cao độ ngẫu nhiên ±x mỗi lần phát, giúp tiếng lặp lại (bước chân, chém) bớt nhàm. 0 = giữ nguyên. |
 | `Min Interval` | Khoảng cách tối thiểu (giây) giữa 2 lần phát cùng key. Chống trường hợp 20 lính trúng đòn cùng frame làm vỡ tiếng. |
+| `Mute At Night` | Tick thì ban đêm không phát âm này. `DayNight` gọi `AudioManager.Instance.SetNight(...)` mỗi khi đổi ngày/đêm. Hiện đang tick: `tree_hit`, `gold_mine`. |
 
 Âm thanh dùng thời gian thực (`unscaledTime`) nên vẫn chạy khi `Time.timeScale = 0` (pause).
 
@@ -89,6 +91,7 @@ Nút UI dùng extension `button.AddTapSound()` trong `UiTools.cs`. `hit` chỉ k
 | `archer_shoot` | `ArcherAI.cs` — ngay sau dòng `Instantiate(arrowPrefab, ...)` |
 | `hit` | `HealthSystem.TakeDamage` — đầu hàm |
 | `die` | `HealthSystem.Die` |
+| `lose` | `GameResult.Lose`, khi nhà chính bị phá |
 | `slash` | `PlayerController.Attack` (và đòn đánh của `LancerAI`) |
 | `tree_hit` / `gold_mine` | `PawnAI` — lúc lính thợ chặt cây / đào vàng mỗi nhát |
 | `summon` | Khi thuê lính thành công (`TryHire` của building) |

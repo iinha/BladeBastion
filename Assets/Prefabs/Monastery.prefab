@@ -149,7 +149,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b807c2a3247186048b2d7bd308addc8b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  maxHealth: 1000
+  maxHealth: 700
   currentHealth: 0
   destroyOnDeath: 1
 --- !u!61 &150850509088231073

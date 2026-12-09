@@ -21,6 +21,11 @@ public class EnemyDirector : MonoBehaviour
     public float squadIntervalPerDay = 1f;
     public float squadIntervalMin = 4f;
 
+    [Header("Sức mạnh theo ngày")]
+    [Min(0f)] public float statPerDay = 0.1f;
+    [Min(1)] public int zone2FromDay = 3;
+    [Min(1)] public int zone3FromDay = 5;
+
     [Header("Archer")]
     [Range(0f, 1f)] public float archerPerDay = 0.1f;
     [Range(0f, 1f)] public float archerMax = 0.5f;
@@ -46,6 +51,10 @@ public class EnemyDirector : MonoBehaviour
     int SquadSize => Grow(squadBase, squadPerDay);
     float SquadDelay => Mathf.Max(squadIntervalMin, squadInterval - squadIntervalPerDay * (dayNight.Day - 1));
     float ArcherChance => Mathf.Min(archerMax, archerPerDay * (dayNight.Day - 1));
+    float StatScale => 1f + statPerDay * (dayNight.Day - 1);
+
+    bool Attacks(EnemyCamp camp) =>
+        dayNight.Day >= (camp.zone == 3 ? zone3FromDay : camp.zone == 2 ? zone2FromDay : 1);
 
     void OnEnable() => dayNight.NightChanged += HandleNightChanged;
     void OnDisable() => dayNight.NightChanged -= HandleNightChanged;
@@ -65,7 +74,7 @@ public class EnemyDirector : MonoBehaviour
                 LaneWalker guard = Spawn(camp);
                 if (guard != null) state.guards.Add(guard);
             }
-            else if (Time.time >= state.nextSquad)
+            else if (Attacks(camp) && Time.time >= state.nextSquad)
             {
                 state.nextSquad = Time.time + SquadDelay;
                 for (int i = 0; i < SquadSize; i++)
@@ -84,6 +93,7 @@ public class EnemyDirector : MonoBehaviour
         {
             CampState state = StateOf(camp);
             state.guards.RemoveAll(g => g == null);
+            if (!Attacks(camp)) continue;
             for (int i = state.guards.Count - 1; i >= StayCount; i--)
             {
                 state.guards[i].March();
@@ -112,6 +122,7 @@ public class EnemyDirector : MonoBehaviour
 
         Vector2 at = camp.GuardPost + Random.insideUnitCircle;
         HealthSystem unit = Instantiate(prefab, at, Quaternion.identity);
+        Strengthen(unit);
         alive++;
         int bounty = archer ? goldPerArcher : goldPerLancer;
         unit.OnDied += () =>
@@ -123,5 +134,15 @@ public class EnemyDirector : MonoBehaviour
         LaneWalker walker = unit.gameObject.AddComponent<LaneWalker>();
         walker.Init(camp);
         return walker;
+    }
+
+    void Strengthen(HealthSystem unit)
+    {
+        float scale = StatScale;
+        if (scale <= 1f) return;
+        unit.maxHealth = Mathf.RoundToInt(unit.maxHealth * scale);
+        unit.ResetHealth();
+        foreach (HitBox hit in unit.GetComponentsInChildren<HitBox>(true))
+            hit.damage = Mathf.RoundToInt(hit.damage * scale);
     }
 }

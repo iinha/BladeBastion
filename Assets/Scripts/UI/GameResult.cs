@@ -46,6 +46,8 @@ public class GameResult : MonoBehaviour
         bestText.text = newRecord ? "Kỷ lục mới!" : $"Kỷ lục {BestDay}";
         bestText.color = newRecord ? recordTextColor : normalTextColor;
         recordFrame.SetActive(newRecord);
+        AudioManager.Instance.StopBgm();
+        AudioManager.Instance.PlaySound("lose");
         Show("Thất bại", $"{day} ngày");
     }
     public void Win() => Show("Chiến thắng", "Đã chiếm hết trại địch.");

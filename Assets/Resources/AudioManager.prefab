@@ -55,12 +55,14 @@ MonoBehaviour:
     volume: 1
     pitchRandom: 0
     minInterval: 0
+    muteAtNight: 0
   - key: war
     clips:
     - {fileID: 8300000, guid: e4c5ce71a7d710e448b0ced8c6ce87d2, type: 3}
     volume: 1
     pitchRandom: 0
     minInterval: 0
+    muteAtNight: 0
   sfxChannels: 12
   sfxs:
   - key: archer_shoot
@@ -69,51 +71,67 @@ MonoBehaviour:
     volume: 0.8
     pitchRandom: 0.08
     minInterval: 0.05
+    muteAtNight: 0
   - key: die
     clips:
     - {fileID: 8300000, guid: 2d77992c2f4e77b4e8dabcdeefbcbd00, type: 3}
     volume: 0.9
     pitchRandom: 0.05
     minInterval: 0.05
+    muteAtNight: 0
   - key: gold_mine
     clips:
     - {fileID: 8300000, guid: 755f014bfc7a2bb47bfa7a2c8d065279, type: 3}
     volume: 0.7
     pitchRandom: 0.08
     minInterval: 0.08
+    muteAtNight: 1
   - key: hit
     clips:
     - {fileID: 8300000, guid: 303e43c8b6f50fe4eb4bba513325d662, type: 3}
     volume: 0.8
     pitchRandom: 0.1
     minInterval: 0.05
+    muteAtNight: 0
   - key: slash
     clips:
     - {fileID: 8300000, guid: 61d1895b6d521d04db974e0fdc505b1f, type: 3}
     volume: 0.8
     pitchRandom: 0.1
     minInterval: 0.05
+    muteAtNight: 0
   - key: step
     clips:
     - {fileID: 8300000, guid: 1c85d4c17e16fa74ea79b5cad1992833, type: 3}
     volume: 0.4
     pitchRandom: 0.1
     minInterval: 0.1
+    muteAtNight: 0
   - key: summon
     clips:
     - {fileID: 8300000, guid: 2370f155134785f4f976b103dd5d7783, type: 3}
     volume: 1
     pitchRandom: 0
     minInterval: 0.05
+    muteAtNight: 0
   - key: tap
     clips:
     - {fileID: 8300000, guid: 896092918a7e8a84f9b716eda87be3a1, type: 3}
     volume: 0.8
     pitchRandom: 0
     minInterval: 0.05
+    muteAtNight: 0
   - key: tree_hit
     clips:
     - {fileID: 8300000, guid: 24298a1c0f7487b43b534d29374d8c88, type: 3}
     volume: 0.7
     pitchRandom: 0.08
     minInterval: 0.08
+    muteAtNight: 1
+  - key: lose
+    clips:
+    - {fileID: 8300000, guid: ba4d84df70add5c4398a9ab677a908f3, type: 3}
+    volume: 1
+    pitchRandom: 0
+    minInterval: 0.05
+    muteAtNight: 0

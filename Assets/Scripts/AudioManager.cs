@@ -13,6 +13,7 @@ public class AudioManager : MonoBehaviour
         [Range(0f, 1f)] public float volume = 1f;
         [Range(0f, 0.5f)] public float pitchRandom = 0f;
         public float minInterval = 0.05f;
+        public bool muteAtNight;
         [NonSerialized] public float lastPlayTime = -999f;
     }
 
@@ -56,6 +57,9 @@ public class AudioManager : MonoBehaviour
     Coroutine fadeRoutine;
 
     public string CurrentBgmKey => currentBgm?.key;
+    public bool IsNight { get; private set; }
+
+    public void SetNight(bool night) => IsNight = night;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void ResetStatics()
@@ -136,6 +140,7 @@ public class AudioManager : MonoBehaviour
             Debug.LogWarning($"[AudioManager] Không tìm thấy SFX '{key}'.");
             return;
         }
+        if (IsNight && s.muteAtNight) return;
         if (Time.unscaledTime - s.lastPlayTime < s.minInterval) return;
 
         var clip = PickClip(s);

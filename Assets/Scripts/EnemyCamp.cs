@@ -90,6 +90,7 @@ public class EnemyCamp : MonoBehaviour
                 look.enabled = true;
                 BuildGrid.Instance.AddObstacle(look);
             }
+            BuildGrid.Instance.ClearDecor(corner, cells);
             buildings.Add(clone);
             return;
         }
