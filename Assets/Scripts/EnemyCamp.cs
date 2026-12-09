@@ -1,0 +1,92 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+public class EnemyCamp : MonoBehaviour
+{
+    public static readonly List<EnemyCamp> All = new List<EnemyCamp>();
+
+    [Range(1, 3)] public int zone = 2;
+    [SerializeField] Transform lane;
+    [SerializeField] CampBuilding[] growTemplates;
+    [Min(0)] public int maxBuildings = 6;
+    [Min(1f)] public float growInterval = 180f;
+    public float growRadius = 6f;
+    [SerializeField] LayerMask unitLayers;
+
+    const int Tries = 30;
+    readonly List<Vector2> route = new List<Vector2>();
+    readonly List<CampBuilding> buildings = new List<CampBuilding>();
+    float nextGrow;
+
+    public IReadOnlyList<Vector2> Route => route;
+    public Vector2 GuardPost => route.Count > 0 ? route[0] : (Vector2)transform.position;
+
+    void Reset()
+    {
+        unitLayers = LayerMask.GetMask("AllyHurt", "EnemyHurt");
+    }
+
+    void Awake()
+    {
+        if (lane != null)
+            foreach (Transform point in lane) route.Add(point.position);
+        buildings.AddRange(GetComponentsInChildren<CampBuilding>(true));
+    }
+
+    void OnEnable() => All.Add(this);
+    void OnDisable() => All.Remove(this);
+
+    void Start()
+    {
+        nextGrow = Time.time + growInterval;
+    }
+
+    void Update()
+    {
+        if (Time.time < nextGrow) return;
+        nextGrow = Time.time + growInterval;
+        buildings.RemoveAll(b => b == null);
+        if (buildings.Count < maxBuildings) TryGrow();
+    }
+
+    void TryGrow()
+    {
+        if (growTemplates == null || growTemplates.Length == 0) return;
+        CampBuilding template = growTemplates[Random.Range(0, growTemplates.Length)];
+        if (template == null || !template.TryGetComponent(out BoxCollider2D box)) return;
+
+        Vector2 scale = template.transform.lossyScale;
+        Vector2 offset = Vector2.Scale(box.offset, scale);
+        Vector2 size = Vector2.Scale(box.size, scale);
+        var cells = new Vector2Int(Mathf.CeilToInt(size.x), Mathf.CeilToInt(size.y));
+
+        for (int i = 0; i < Tries; i++)
+        {
+            Vector2Int corner = Vector2Int.FloorToInt(GuardPost + Random.insideUnitCircle * growRadius);
+            if (!BuildGrid.Instance.IsFree(zone, corner, cells)) continue;
+
+            Vector2 middle = corner + (Vector2)cells * 0.5f;
+            if (Physics2D.OverlapBox(middle, cells, 0f, unitLayers) != null) continue;
+            if (OnScreen(middle)) continue;
+
+            CampBuilding clone = Instantiate(template, middle - offset, Quaternion.identity, transform);
+            clone.name = template.name;
+            clone.GetComponent<BoxCollider2D>().enabled = true;
+            if (clone.TryGetComponent(out SpriteRenderer look))
+            {
+                look.enabled = true;
+                BuildGrid.Instance.AddObstacle(look);
+            }
+            buildings.Add(clone);
+            return;
+        }
+    }
+
+    static bool OnScreen(Vector2 position)
+    {
+        Camera cam = Camera.main;
+        if (cam == null) return false;
+        Vector3 view = cam.WorldToViewportPoint(position);
+        return view.x > -0.1f && view.x < 1.1f && view.y > -0.1f && view.y < 1.25f;
+    }
+}

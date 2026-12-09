@@ -49,7 +49,7 @@ public static class MapBuilder
         public TileBase[] rockHill;    // 4 hàng (đỉnh, giữa, mép, chân) x 4 cột (trái, giữa, phải, đơn)
         public TileBase[][] grassHill; // [vùng - 1], mỗi vùng một bảng giống rockHill, cùng màu cỏ của vùng
         public TileBase[][] hillDecor; // [vùng - 1]: chủ đề trang trí quanh chân đồi
-        public GameObject tree, gold;
+        public GameObject tree, gold, dust;
         public Sprite[] rocks, clouds;
         public Sprite castle, tower, house;
     }
@@ -196,9 +196,8 @@ public static class MapBuilder
             zones[zone - 1].GetComponent<TilemapRenderer>().enabled = false;
             report.Append(buildable.Count).Append(" ô cỏ trong build zone.");
 
-            // Vùng chưa mở: tắt tài nguyên để Pawn không tìm thấy WorkPoint, và phủ mây.
+            // Vùng địch: phủ mây. Tài nguyên vẫn bật, Pawn tự bỏ qua vùng chưa mở.
             if (zone == 1) continue;
-            resources.SetActive(false);
             report.Append(" ").Append(CreateClouds(root, spriteLook, assets.clouds, map, zone, settings.cloudsPerZone, decorRandom)).Append(" mây.");
         }
 
@@ -257,7 +256,8 @@ public static class MapBuilder
             rocks = LoadMany<Sprite>(Decorations + "Rocks/Rock{0}.png", 1, 2, 3, 4),
             clouds = LoadMany<Sprite>(Decorations + "Clouds/Clouds_0{0}.png", 1, 5), // hai đám to nhất, các đám khác quá mỏng để che
             tree = Load<GameObject>("Assets/Prefabs/Tree1.prefab"),
-            gold = Load<GameObject>("Assets/Prefabs/Gold Stone 3.prefab")
+            gold = Load<GameObject>("Assets/Prefabs/Gold Stone 3.prefab"),
+            dust = Load<GameObject>("Assets/Prefabs/Dust.prefab")
         };
         // Vùng 1, 2, 3 dùng Tilemap_color 1, 3, 5.
         assets.grassHill = Array.ConvertAll(new[] { 1, 3, 5 }, color => LoadMany<TileBase>(
@@ -501,22 +501,38 @@ public static class MapBuilder
 
     // ---------------------------------------------------------------- Trại địch
 
-    // Nhà ở trại chỉ là hình, không có collider như House1, Tower, Barracks của mình. Có chặn xây.
     static List<SpriteRenderer> CreateCamps(Transform root, SpriteRenderer look, Assets assets, MapFile map, StringBuilder report)
     {
         Transform parent = CreateChild(root, "Camps").transform;
+        Transform lanes = root.Find("Lanes");
+        int enemyHurt = LayerMask.NameToLayer("EnemyHurt");
+        int unitLayers = LayerMask.GetMask("AllyHurt", "EnemyHurt");
         var buildings = new List<SpriteRenderer>();
+        var countPerLevel = new int[4];
         foreach (Lane lane in map.lanes)
         {
-            Vector2 camp = map.RoadCenter(lane.points[0]);
-            int forward = Math.Sign(lane.points[1].x - lane.points[0].x); // hướng đường ra khỏi trại
-            TryPlace(assets.castle, camp + new Vector2(0f, 3.5f));
-            TryPlace(assets.tower, camp + new Vector2(-2f * forward, -3.5f));
-            TryPlace(assets.house, camp + new Vector2(1f * forward, -3f));
+            countPerLevel[lane.level]++;
+            string suffix = "_L" + lane.level + "_" + countPerLevel[lane.level];
+            Vector2 center = map.RoadCenter(lane.points[0]);
+            int forward = Math.Sign(lane.points[1].x - lane.points[0].x);
+
+            Transform camp = CreateChild(parent, "Camp" + suffix).transform;
+            camp.position = center;
+            TryPlace(camp, assets.castle, center + new Vector2(0f, 3.5f), CastleSpec);
+            CampBuilding tower = TryPlace(camp, assets.tower, center + new Vector2(-2f * forward, -3.5f), TowerSpec);
+            CampBuilding house = TryPlace(camp, assets.house, center + new Vector2(1f * forward, -3f), HouseSpec);
+
+            var enemyCamp = camp.gameObject.AddComponent<EnemyCamp>();
+            enemyCamp.zone = map.grass.TryGetValue(lane.points[0], out int zone) ? zone : 1;
+            var so = new SerializedObject(enemyCamp);
+            so.FindProperty("lane").objectReferenceValue = lanes != null ? lanes.Find("Lane" + suffix) : null;
+            SetArray(so.FindProperty("growTemplates"), tower, house);
+            so.FindProperty("unitLayers").intValue = unitLayers;
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
         return buildings;
 
-        void TryPlace(Sprite sprite, Vector2 position)
+        CampBuilding TryPlace(Transform camp, Sprite sprite, Vector2 position, CampSpec spec)
         {
             var cells = new HashSet<Vector2Int>();
             AddCells(cells, new Bounds(position, sprite.bounds.size));
@@ -524,10 +540,50 @@ public static class MapBuilder
                 if (!map.grass.ContainsKey(cell) || map.road.Contains(cell) || map.hillCells.Contains(cell))
                 {
                     report.Append("\nTrại tại ").Append(position).Append(" không đủ chỗ cho ").Append(sprite.name).Append(".");
-                    return;
+                    return null;
                 }
-            buildings.Add(CreateSprite(parent, look, sprite, position, 0));
+
+            SpriteRenderer renderer = CreateSprite(camp, look, sprite, position, 0);
+            GameObject go = renderer.gameObject;
+            go.layer = enemyHurt;
+            var box = go.AddComponent<BoxCollider2D>();
+            box.size = spec.colliderSize;
+            box.offset = spec.colliderOffset;
+            var health = go.AddComponent<HealthSystem>();
+            health.maxHealth = health.currentHealth = spec.health;
+            health.destroyOnDeath = false;
+            var building = go.AddComponent<CampBuilding>();
+            building.woodLoot = spec.wood;
+            building.goldLoot = spec.gold;
+            building.rebuildTime = spec.rebuild;
+            var so = new SerializedObject(building);
+            so.FindProperty("dustPrefab").objectReferenceValue = assets.dust;
+            so.FindProperty("unitLayers").intValue = unitLayers;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            buildings.Add(renderer);
+            return building;
         }
+    }
+
+    struct CampSpec
+    {
+        public int health, wood, gold;
+        public float rebuild;
+        public Vector2 colliderSize, colliderOffset;
+    }
+
+    static readonly CampSpec CastleSpec = new CampSpec { health = 600, wood = 80, gold = 60, rebuild = 150f,
+        colliderSize = new Vector2(3.9f, 0.8f), colliderOffset = new Vector2(0f, -1.48f) };
+    static readonly CampSpec TowerSpec = new CampSpec { health = 300, wood = 30, gold = 30, rebuild = 90f,
+        colliderSize = new Vector2(1.5f, 0.72f), colliderOffset = new Vector2(0f, -1.23f) };
+    static readonly CampSpec HouseSpec = new CampSpec { health = 200, wood = 40, gold = 15, rebuild = 90f,
+        colliderSize = new Vector2(1.4f, 0.7f), colliderOffset = new Vector2(0f, -0.85f) };
+
+    static void SetArray(SerializedProperty array, params Object[] items)
+    {
+        Object[] kept = Array.FindAll(items, item => item != null);
+        array.arraySize = kept.Length;
+        for (int i = 0; i < kept.Length; i++) array.GetArrayElementAtIndex(i).objectReferenceValue = kept[i];
     }
 
     // ---------------------------------------------------------------- Cây, vàng
