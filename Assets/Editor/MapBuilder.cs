@@ -575,11 +575,11 @@ public static class MapBuilder
         public Vector2 colliderSize, colliderOffset;
     }
 
-    static readonly CampSpec CastleSpec = new CampSpec { health = 600, wood = 80, gold = 60, rebuild = 150f,
+    static readonly CampSpec CastleSpec = new CampSpec { health = 800, wood = 40, gold = 30, rebuild = 180f,
         colliderSize = new Vector2(3.9f, 0.8f), colliderOffset = new Vector2(0f, -1.48f) };
-    static readonly CampSpec TowerSpec = new CampSpec { health = 300, wood = 30, gold = 30, rebuild = 90f,
+    static readonly CampSpec TowerSpec = new CampSpec { health = 400, wood = 15, gold = 20, rebuild = 120f,
         colliderSize = new Vector2(1.5f, 0.72f), colliderOffset = new Vector2(0f, -1.23f) };
-    static readonly CampSpec HouseSpec = new CampSpec { health = 200, wood = 40, gold = 15, rebuild = 90f,
+    static readonly CampSpec HouseSpec = new CampSpec { health = 250, wood = 25, gold = 10, rebuild = 120f,
         colliderSize = new Vector2(1.4f, 0.7f), colliderOffset = new Vector2(0f, -0.85f) };
 
     static void SetArray(SerializedProperty array, params Object[] items)

@@ -38307,7 +38307,7 @@ MonoBehaviour:
   home: {fileID: 1288289665}
   targetTrees: 6
   targetGold: 14
-  interval: 5
+  interval: 30
   fromBase: 8
   fromCamp: 6
   betweenResources: 2
@@ -38334,7 +38334,7 @@ MonoBehaviour:
   home: {fileID: 1288289665}
   targetTrees: 10
   targetGold: 12
-  interval: 5
+  interval: 30
   fromBase: 8
   fromCamp: 6
   betweenResources: 2
@@ -38361,7 +38361,7 @@ MonoBehaviour:
   home: {fileID: 1288289665}
   targetTrees: 14
   targetGold: 10
-  interval: 5
+  interval: 30
   fromBase: 8
   fromCamp: 6
   betweenResources: 2
@@ -77270,8 +77270,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 80f3e82a93fde3349ad0005e8b8d597c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  dayLength: 20
-  nightLength: 20
+  dayLength: 180
+  nightLength: 90
   sun: {fileID: 619394801}
   dayColor: {r: 1, g: 1, b: 1, a: 1}
   nightColor: {r: 0.35, g: 0.4, b: 0.7, a: 1}
@@ -86663,7 +86663,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 608798d9059677549ae136c7b6eb858c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  currentWood: 100
+  currentWood: 150
   currentGold: 50
 --- !u!4 &1012820242
 Transform:
@@ -86696,18 +86696,18 @@ MonoBehaviour:
   lancerPrefab: {fileID: 4700184321225375525, guid: bebc6cb920544e819b82b2c23471f0be, type: 3}
   archerPrefab: {fileID: 7556933858300639874, guid: a35b9661131314e409281559b6d099f2, type: 3}
   guardsBase: 2
-  guardsPerDay: 1
-  guardInterval: 4
+  guardsPerDay: 0.5
+  guardInterval: 6
   stayBase: 1
-  stayPerDay: 0.33333334
-  squadBase: 2
+  stayPerDay: 0.25
+  squadBase: 1
   squadPerDay: 0.5
-  squadInterval: 12
-  squadIntervalPerDay: 1
-  squadIntervalMin: 4
+  squadInterval: 20
+  squadIntervalPerDay: 1.5
+  squadIntervalMin: 6
   archerPerDay: 0.1
-  archerMax: 0.5
-  maxAlive: 60
+  archerMax: 0.4
+  maxAlive: 40
 --- !u!224 &1015774532
 RectTransform:
   m_ObjectHideFlags: 0

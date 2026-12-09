@@ -8,6 +8,18 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 7495513758560735644, guid: 41d5d0e2e9702d44bb11c68723bcfc30, type: 3}
+      propertyPath: maxHealth
+      value: 80
+      objectReference: {fileID: 0}
+    - target: {fileID: 7143626382758690674, guid: 41d5d0e2e9702d44bb11c68723bcfc30, type: 3}
+      propertyPath: damage
+      value: 30
+      objectReference: {fileID: 0}
+    - target: {fileID: 4670341007706650335, guid: 41d5d0e2e9702d44bb11c68723bcfc30, type: 3}
+      propertyPath: attackCooldown
+      value: 1.2
+      objectReference: {fileID: 0}
     - target: {fileID: 904584409342209899, guid: 41d5d0e2e9702d44bb11c68723bcfc30, type: 3}
       propertyPath: m_Sprite
       value: 

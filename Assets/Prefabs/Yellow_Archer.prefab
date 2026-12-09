@@ -201,7 +201,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b807c2a3247186048b2d7bd308addc8b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  maxHealth: 100
+  maxHealth: 70
   currentHealth: 0
   destroyOnDeath: 1
 --- !u!114 &910824406644763790
@@ -224,7 +224,7 @@ MonoBehaviour:
   moveSpeed: 2
   arrowPrefab: {fileID: 6245486362422745407, guid: af5030a28aaf19a479c27f814e0fe41b, type: 3}
   firePoint: {fileID: 1675342184974838253}
-  attackCooldown: 1.5
+  attackCooldown: 1.8
   attackDuration: 0.8
 --- !u!114 &3685230617882044956
 MonoBehaviour:

@@ -150,7 +150,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b807c2a3247186048b2d7bd308addc8b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  maxHealth: 100
+  maxHealth: 400
   currentHealth: 0
   destroyOnDeath: 1
 --- !u!114 &6593144187077026102
@@ -169,10 +169,10 @@ MonoBehaviour:
   icon: {fileID: 21300000, guid: 1ae77def86fe54f889da24e43f32ae32, type: 3}
   unitPrefab: {fileID: 7495513758560735644, guid: 41d5d0e2e9702d44bb11c68723bcfc30, type: 3}
   spawnPoint: {fileID: 2368681589715131303}
-  woodCost: 20
+  woodCost: 30
   goldCost: 10
   unitsPerHire: 1
-  maxAlive: 3
+  maxAlive: 5
   startingUnits: []
 --- !u!114 &5966302702145973626
 MonoBehaviour:

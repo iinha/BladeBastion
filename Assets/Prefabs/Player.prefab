@@ -226,7 +226,7 @@ MonoBehaviour:
   attackCooldown: 0.4
   hitStart: 0.2
   hitEnd: 0.35
-  respawnDelay: 5
+  respawnDelay: 8
 --- !u!50 &5656887305476326181
 Rigidbody2D:
   serializedVersion: 5
