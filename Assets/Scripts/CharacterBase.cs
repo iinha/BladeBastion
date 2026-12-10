@@ -11,10 +11,25 @@ public abstract class CharacterBase : MonoBehaviour
     protected Rigidbody2D rb;
     protected Animator animator;
 
+    [Header("Né vật cản")]
+    [SerializeField] protected LayerMask obstacleLayers;
+    [SerializeField] float stuckTime = 2f;
+    [SerializeField] float stuckDistance = 0.3f;
+    [SerializeField] float giveUpTime = 5f;
+
+    Collider2D solid;
+    int detourSide;
+    readonly RaycastHit2D[] castHits = new RaycastHit2D[4];
+    Vector2 checkPoint;
+    float checkTime, lastMoveTime;
+    Transform ignored;
+    float ignoreUntil;
+
     protected virtual void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
         animator=GetComponent<Animator>();
+        if (obstacleLayers == 0) obstacleLayers = LayerMask.GetMask("Default", "AllyBuilding");
     }
     protected virtual void Update()
     {
@@ -46,12 +61,13 @@ public abstract class CharacterBase : MonoBehaviour
     protected virtual void FindClosestTarget()
     {
         Collider2D[] targetsInRange = Physics2D.OverlapCircleAll(transform.position, visionRange, targetLayer);
-        
+
         float minSqrDist = Mathf.Infinity;
         Transform closestTarget = null;
 
         foreach (Collider2D target in targetsInRange)
         {
+            if (target.transform == ignored && Time.time < ignoreUntil) continue;
             if (Walker != null && !Walker.Allows(transform.position, target.transform.position)) continue;
             float sqrDist = ((Vector2)target.transform.position - (Vector2)transform.position).sqrMagnitude;
             if (sqrDist < minSqrDist)
@@ -65,8 +81,7 @@ public abstract class CharacterBase : MonoBehaviour
     }
     protected void WalkTo(Vector2 point)
     {
-        Vector2 direction = (point - (Vector2)transform.position).normalized;
-        rb.linearVelocity = direction * moveSpeed;
+        Vector2 direction = MoveToward(point - (Vector2)transform.position);
         animator.SetFloat("Speed", moveSpeed);
         if (Mathf.Abs(direction.x) > 0.01f)
         {
@@ -75,6 +90,77 @@ public abstract class CharacterBase : MonoBehaviour
             transform.localScale = scale;
         }
     }
+
+    protected Vector2 MoveToward(Vector2 toGoal)
+    {
+        Vector2 direction = Steer(toGoal);
+        rb.linearVelocity = direction * moveSpeed;
+        CheckStuck();
+        return direction;
+    }
+
+    Vector2 Steer(Vector2 toGoal)
+    {
+        Vector2 desired = toGoal.normalized;
+        Collider2D body = Solid();
+        if (body == null) return desired;
+
+        var filter = new ContactFilter2D { useTriggers = false, useLayerMask = true, layerMask = obstacleLayers };
+        int count = body.Cast(desired, filter, castHits, 0.5f);
+        RaycastHit2D hit = default;
+        for (int i = 0; i < count; i++)
+        {
+            if (IsTarget(castHits[i].collider)) continue;
+            if (hit.collider == null || castHits[i].distance < hit.distance) hit = castHits[i];
+        }
+
+        if (hit.collider == null || hit.distance >= toGoal.magnitude)
+        {
+            detourSide = 0;
+            return desired;
+        }
+        Vector2 tangent = new Vector2(-hit.normal.y, hit.normal.x);
+        if (detourSide == 0) detourSide = Vector2.Dot(tangent, desired) >= 0f ? 1 : -1;
+        return tangent * detourSide;
+    }
+
+    bool IsTarget(Collider2D other) =>
+        currentTarget != null && (other.transform.IsChildOf(currentTarget) || currentTarget.IsChildOf(other.transform));
+
+    Collider2D Solid()
+    {
+        if (solid != null && solid.enabled) return solid;
+        solid = null;
+        foreach (Collider2D c in GetComponents<Collider2D>())
+            if (!c.isTrigger && c.enabled) { solid = c; break; }
+        return solid;
+    }
+
+    void CheckStuck()
+    {
+        if (Time.time - lastMoveTime > 0.2f) ResetStuck();
+        lastMoveTime = Time.time;
+        if (Time.time < checkTime) return;
+
+        bool stuck = ((Vector2)transform.position - checkPoint).sqrMagnitude < stuckDistance * stuckDistance;
+        ResetStuck();
+        if (!stuck) return;
+
+        if (currentTarget != null)
+        {
+            ignored = currentTarget;
+            ignoreUntil = Time.time + giveUpTime;
+            currentTarget = null;
+        }
+        detourSide = -detourSide;
+    }
+
+    void ResetStuck()
+    {
+        checkPoint = transform.position;
+        checkTime = Time.time + stuckTime;
+    }
+
     protected abstract void MoveAction();
     protected abstract void InteractAction();
     protected abstract void IdleAction();

@@ -61,14 +61,14 @@ public static class SettingsPanelBuilder
         dim.color = new Color(0f, 0f, 0f, 0.59f);
         dim.raycastTarget = true;
 
-        float y = inGame ? 0f : -40f;
-        Image board = Picture("Board", panel, "Banners/Banner.png", Vector2.zero, new Vector2(680, inGame ? 600 : 520), true);
+        float y = inGame ? 0f : -50f;
+        Image board = Picture("Board", panel, "Banners/Banner.png", Vector2.zero, new Vector2(680, inGame ? 600 : 500), true);
         Undo.RegisterCreatedObjectUndo(board.gameObject, UndoName);
 
         Image ribbon = Picture("Ribbon", board.transform, "Ribbons/BigRibbons 2.png", new Vector2(0, 244 + y), new Vector2(540, 128), true);
         Label("Title", ribbon.transform, "Cài đặt", 48, new Vector2(0, 0), new Vector2(360, 80));
 
-        Button close = MakeButton(Picture("CloseButton", board.transform, "Buttons/TinyRoundRedButton.png", new Vector2(255, 201 + y), new Vector2(96, 96)));
+        Button close = MakeButton(Picture("CloseButton", board.transform, "Buttons/TinyRoundRedButton.png", new Vector2(292, 216 + y), new Vector2(96, 96)));
         Picture("Icon", close.transform, "Icons/Icon_09.png", new Vector2(0, 2), new Vector2(64, 64));
 
         Button musicIcon = MakeButton(Picture("MusicIcon", board.transform, "Icons/Icon_12.png", new Vector2(-188, 90 + y), new Vector2(96, 96)));
@@ -87,6 +87,10 @@ public static class SettingsPanelBuilder
             Label("Text", home.transform, "Về menu", 40, Vector2.zero, new Vector2(200, 64));
             TutorialPanelBuilder.WoodStyle(home);
         }
+
+        float slice = owner.TryGetComponent(out CanvasScaler scaler) ? scaler.referencePixelsPerUnit / 64f : 1f;
+        foreach (Image image in panel.GetComponentsInChildren<Image>(true))
+            if (image.type == Image.Type.Sliced && image.pixelsPerUnitMultiplier == 1f) image.pixelsPerUnitMultiplier = slice;
 
         if (!owner.TryGetComponent(out SettingsMenu menu)) menu = Undo.AddComponent<SettingsMenu>(owner.gameObject);
         var so = new SerializedObject(menu);
@@ -172,12 +176,12 @@ public static class SettingsPanelBuilder
         Stretch(bar.rectTransform, 0f, 0f);
 
         RectTransform fillArea = Node("Fill Area", root, Vector2.zero, Vector2.zero);
-        Stretch(fillArea, 80f, 80f);
+        Stretch(fillArea, 50f, 50f);
         Image fill = Picture("Fill", fillArea, "Bars/BigBar_Fill.png", Vector2.zero, Vector2.zero);
         Stretch(fill.rectTransform, 0f, 0f);
 
         RectTransform slideArea = Node("Handle Slide Area", root, Vector2.zero, Vector2.zero);
-        Stretch(slideArea, 80f, 80f);
+        Stretch(slideArea, 50f, 50f);
         Image handle = Picture("Handle", slideArea, "Buttons/TinyRoundBlueButton.png", Vector2.zero, new Vector2(56, -8));
         handle.raycastTarget = true;
 

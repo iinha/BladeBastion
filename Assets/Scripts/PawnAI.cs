@@ -28,7 +28,6 @@ public class PawnAI: CharacterBase
         base.Awake();
         health = GetComponent<HealthSystem>();
         feetOffset = SortByBase.BaseOffset(GetComponent<Collider2D>());
-        if (obstacleLayers == 0) obstacleLayers = LayerMask.GetMask("Default", "AllyBuilding");
         EnsureFeet();
     }
     Collider2D solid;
@@ -173,7 +172,6 @@ public class PawnAI: CharacterBase
     bool Arrived => (Goal - Feet).sqrMagnitude <= reach * reach
         || (solid != null && targetBody != null && !targetBody.isTrigger && solid.IsTouching(targetBody));
 
-    [SerializeField] LayerMask obstacleLayers;
     int detourSide;
     readonly RaycastHit2D[] castHits = new RaycastHit2D[4];
 

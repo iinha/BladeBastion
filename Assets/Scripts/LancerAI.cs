@@ -59,7 +59,7 @@ public class LancerAI : CharacterBase
 
         if (error.magnitude > aimTolerance)
         {
-            moveDirection = error.normalized;
+            moveDirection = error;
             MoveAction();
         }
         else
@@ -71,7 +71,7 @@ public class LancerAI : CharacterBase
     protected override void MoveAction()
     {
         animator.ResetTrigger("Attack");
-        rb.linearVelocity = moveDirection * moveSpeed;
+        MoveToward(moveDirection);
         animator.SetFloat("Speed", moveSpeed);
     }
 

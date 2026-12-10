@@ -9,6 +9,11 @@ public class Hud : MonoBehaviour
 
     [Header("Các phần của HUD")]
     [SerializeField] Image healthFill;
+
+    [Header("Máu nhà chính")]
+    [SerializeField] HealthSystem home;
+    [SerializeField] Image homeFill;
+    [SerializeField] RectTransform homeMarker;
   
     [SerializeField] TMP_Text wood;
     [SerializeField] TMP_Text gold;
@@ -46,6 +51,11 @@ public class Hud : MonoBehaviour
 
         RefreshResources();
         RefreshHealth(player.currentHealth, player.maxHealth);
+        if (home != null)
+        {
+            home.OnHealthChanged += RefreshHome;
+            RefreshHome(home.currentHealth, home.maxHealth);
+        }
         RefreshNight(dayNight.IsNight);
 
         hero = player.GetComponent<PlayerController>();
@@ -70,6 +80,7 @@ public class Hud : MonoBehaviour
             ResourceManager.Instance.Changed -= RefreshResources;
         }    
         if (player!=null) player.OnHealthChanged -= RefreshHealth;
+        if (home != null) home.OnHealthChanged -= RefreshHome;
         if (dayNight!=null) dayNight.NightChanged -= RefreshNight;
         if (dayNight != null) dayNight.DayStarted -= RefreshDay;
     }
@@ -105,6 +116,13 @@ public class Hud : MonoBehaviour
     void RefreshHealth(int current, int max)
     {
         healthFill.fillAmount = (float) current/max;
+    }
+    void RefreshHome(int current, int max)
+    {
+        float value = (float)current / max;
+        homeFill.fillAmount = value;
+        homeMarker.anchorMin = new Vector2(value, homeMarker.anchorMin.y);
+        homeMarker.anchorMax = new Vector2(value, homeMarker.anchorMax.y);
     }
     // Giống nút kiếm: lớp tối phủ kín Avatar lúc Tướng chết rồi quét vòng về 0.
     void RefreshRespawn()

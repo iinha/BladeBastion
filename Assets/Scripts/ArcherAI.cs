@@ -57,8 +57,7 @@ public class ArcherAI : CharacterBase
             return;
         }
         animator.ResetTrigger("Attack");
-        Vector2 direction = ((Vector2)currentTarget.position - (Vector2)transform.position).normalized;
-        rb.linearVelocity = direction*moveSpeed;
+        MoveToward((Vector2)currentTarget.position - (Vector2)transform.position);
         animator.SetFloat("Speed", moveSpeed);
         FaceTarget(currentTarget);
     }
