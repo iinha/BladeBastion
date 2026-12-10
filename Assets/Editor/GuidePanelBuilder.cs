@@ -60,7 +60,7 @@ public static class GuidePanelBuilder
         RectTransform panel = Node("GuidePanel", root);
         Stretch(panel);
         Image dim = panel.gameObject.AddComponent<Image>();
-        dim.color = new Color(0.03f, 0.04f, 0.07f, 0.62f);
+        dim.color = new Color(0.03f, 0.04f, 0.07f, 0.85f);
 
         RectTransform front = Node("Front", panel);
         Stretch(front);
@@ -78,8 +78,8 @@ public static class GuidePanelBuilder
             BoardPage(front, "Buildings", "Công trình", "Guide_Buildings.png", new Vector2(1480, 560), BuildingNotes),
         };
 
-        Button prev = Wood(screen, 820, 918, "Trước");
-        Button next = Wood(screen, 1260, 918, "Tiếp");
+        Button prev = ArrowButton(screen, "PrevButton", 1030, 970, false);
+        Button next = ArrowButton(screen, "NextButton", 1310, 970, true);
         var dots = new Image[pages.Count];
         for (int i = 0; i < dots.Length; i++)
         {
@@ -87,7 +87,7 @@ public static class GuidePanelBuilder
             Place(dots[i].rectTransform, screen, 'C', 1110 + i * 40, 970, new Vector2(0.5f, 0.5f));
         }
         Image closeImage = Picture("CloseButton", front, Ui + "Buttons/TinyRoundRedButton.png", new Vector2(104, 104));
-        Place(closeImage.rectTransform, screen, 'C', 1560, 918, new Vector2(0f, 1f));
+        Place(closeImage.rectTransform, screen, 'C', 1915, 165, new Vector2(0.5f, 0.5f));
         Picture("Icon", closeImage.transform, Ui + "Icons/Icon_09.png", new Vector2(72, 72));
         closeImage.raycastTarget = true;
         Button close = closeImage.gameObject.AddComponent<Button>();
@@ -110,7 +110,6 @@ public static class GuidePanelBuilder
         so.FindProperty("prevButton").objectReferenceValue = prev;
         so.FindProperty("nextButton").objectReferenceValue = next;
         so.FindProperty("closeButton").objectReferenceValue = close;
-        so.FindProperty("nextLabel").objectReferenceValue = next.GetComponentInChildren<TMP_Text>(true);
         SerializedProperty dotList = so.FindProperty("dots");
         dotList.arraySize = dots.Length;
         for (int i = 0; i < dots.Length; i++) dotList.GetArrayElementAtIndex(i).objectReferenceValue = dots[i];
@@ -363,14 +362,14 @@ public static class GuidePanelBuilder
         }
     }
 
-    static Button Wood(Space s, float x, float y, string label)
+    // Icon_08 chỉ sang trái, nút Tiếp lật ngang.
+    static Button ArrowButton(Space s, string name, float x, float y, bool flip)
     {
-        Image image = Picture(label == "Trước" ? "PrevButton" : "NextButton", s.root, Ui + "Wood Table/WoodTable.png", new Vector2(260, 104));
-        Place(image.rectTransform, s, 'C', x, y, new Vector2(0f, 1f));
-        Button button = image.gameObject.AddComponent<Button>();
-        Label(image.rectTransform, label, 40, TextAlignmentOptions.Center);
-        TutorialPanelBuilder.WoodStyle(button);
-        return button;
+        Image image = Picture(name, s.root, Ui + "Icons/Icon_08.png", new Vector2(112, 112));
+        Place(image.rectTransform, s, 'C', x, y, new Vector2(0.5f, 0.5f));
+        if (flip) image.rectTransform.localScale = new Vector3(-1f, 1f, 1f);
+        image.raycastTarget = true;
+        return image.gameObject.AddComponent<Button>();
     }
 
     // Trong trận: bám mép L/C/R như HUD, luôn tính từ mép trên vì Canvas giữ chiều cao 1080.

@@ -1,4 +1,3 @@
-using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -15,7 +14,6 @@ public class GuideMenu : MonoBehaviour
     [SerializeField] Button prevButton;
     [SerializeField] Button nextButton;
     [SerializeField] Button closeButton;
-    [SerializeField] TMP_Text nextLabel;
     [SerializeField] Image[] dots;
     [SerializeField] Color dotOn = Color.white;
     [SerializeField] Color dotOff = new Color(0.45f, 0.38f, 0.32f);
@@ -35,7 +33,7 @@ public class GuideMenu : MonoBehaviour
             b.AddTapSound();
         }
         prevButton.onClick.AddListener(() => Show(page - 1));
-        nextButton.onClick.AddListener(() => { if (page >= pages.Length - 1) Close(); else Show(page + 1); });
+        nextButton.onClick.AddListener(() => Show(page + 1));
         closeButton.onClick.AddListener(Close);
         foreach (Button b in new[] { prevButton, nextButton, closeButton }) b.AddTapSound();
         panel.SetActive(false);
@@ -81,7 +79,7 @@ public class GuideMenu : MonoBehaviour
         for (int i = 0; i < pages.Length; i++) pages[i].SetActive(i == page);
 
         for (int i = 0; i < dots.Length; i++) dots[i].color = i == page ? dotOn : dotOff;
-        prevButton.SetUsable(page > 0);
-        nextLabel.text = page == pages.Length - 1 ? "Xong" : "Tiếp";
+        prevButton.gameObject.SetActive(page > 0);
+        nextButton.gameObject.SetActive(page < pages.Length - 1);
     }
 }
