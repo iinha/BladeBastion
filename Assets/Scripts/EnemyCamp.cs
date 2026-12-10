@@ -96,6 +96,33 @@ public class EnemyCamp : MonoBehaviour
         }
     }
 
+    public Vector2 RandomPost()
+    {
+        Vector2 origin = GuardPost;
+        float forward = route.Count > 1 ? Mathf.Sign(route[1].x - route[0].x) : 1f;
+        BuildGrid grid = BuildGrid.Instance;
+        int land = grid != null ? grid.LandOf(origin) : 0;
+        for (int i = 0; i < Tries; i++)
+        {
+            Vector2 point = origin + new Vector2(Random.Range(-6f, 12f) * forward, Random.Range(-5.5f, 5.5f));
+            if (grid != null && grid.LandOf(point) != land) continue;
+            if (!InsideBuilding(point)) return point;
+        }
+        return origin + Random.insideUnitCircle * 1.5f;
+    }
+
+    bool InsideBuilding(Vector2 point)
+    {
+        foreach (CampBuilding b in buildings)
+        {
+            if (b == null || !b.TryGetComponent(out SpriteRenderer look)) continue;
+            Bounds area = look.bounds;
+            area.Expand(0.6f);
+            if (area.Contains(new Vector3(point.x, point.y, area.center.z))) return true;
+        }
+        return false;
+    }
+
     static bool OnScreen(Vector2 position)
     {
         Camera cam = Camera.main;

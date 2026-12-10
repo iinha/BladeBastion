@@ -51,7 +51,7 @@ public static class MapBuilder
         public TileBase[][] hillDecor; // [vùng - 1]: chủ đề trang trí quanh chân đồi
         public GameObject tree, gold, dust;
         public Sprite[] rocks, clouds;
-        public Sprite castle, tower, house;
+        public Sprite castle, tower, house, house2, house3, barracks;
     }
 
     // ---------------------------------------------------------------- Menu
@@ -247,6 +247,9 @@ public static class MapBuilder
             castle = Load<Sprite>(EnemyBuildings + "Castle.png"),
             tower = Load<Sprite>(EnemyBuildings + "Tower.png"),
             house = Load<Sprite>(EnemyBuildings + "House1.png"),
+            house2 = Load<Sprite>(EnemyBuildings + "House2.png"),
+            house3 = Load<Sprite>(EnemyBuildings + "House3.png"),
+            barracks = Load<Sprite>(EnemyBuildings + "Barracks.png"),
             road = Load<TileBase>(RuleTiles + "OldSand.asset"),
             grass1 = Load<TileBase>(RuleTiles + "OldGrass.asset"),
             grass2 = Load<TileBase>(RuleTiles + "Grass_L2.asset"),
@@ -518,9 +521,25 @@ public static class MapBuilder
 
             Transform camp = CreateChild(parent, "Camp" + suffix).transform;
             camp.position = center;
-            TryPlace(camp, assets.castle, center + new Vector2(0f, 3.5f), CastleSpec);
-            CampBuilding tower = TryPlace(camp, assets.tower, center + new Vector2(-2f * forward, -3.5f), TowerSpec);
-            CampBuilding house = TryPlace(camp, assets.house, center + new Vector2(1f * forward, -3f), HouseSpec);
+            int placed = 0;
+            CampBuilding Place(Sprite sprite, float along, float side, CampSpec spec)
+            {
+                CampBuilding placedBuilding = TryPlace(camp, sprite, center + new Vector2(along * forward, side), spec);
+                if (placedBuilding != null) placed++;
+                return placedBuilding;
+            }
+
+            Place(assets.castle, 0f, 3.5f, CastleSpec);
+            CampBuilding tower = Place(assets.tower, -2f, -3.5f, TowerSpec);
+            CampBuilding house = Place(assets.house, 1f, -3f, HouseSpec);
+            Place(assets.house2, 4f, 3f, HouseSpec);
+            Place(assets.house3, 4f, -3f, HouseSpec);
+            Place(assets.barracks, 7.5f, 3.5f, BarracksSpec);
+            Place(assets.tower, 7f, -3.5f, TowerSpec);
+            Place(assets.barracks, 10.5f, -3.5f, BarracksSpec);
+            Place(assets.house, 10f, 3f, HouseSpec);
+            Place(assets.house2, -4f, -3f, HouseSpec);
+            Place(assets.house3, -4f, 3f, HouseSpec);
 
             var enemyCamp = camp.gameObject.AddComponent<EnemyCamp>();
             enemyCamp.zone = map.grass.TryGetValue(lane.points[0], out int zone) ? zone : 1;
@@ -529,6 +548,7 @@ public static class MapBuilder
             so.FindProperty("lane").objectReferenceValue = lanes != null ? lanes.Find("Lane" + suffix) : null;
             SetArray(so.FindProperty("growTemplates"), tower, house);
             so.FindProperty("unitLayers").intValue = unitLayers;
+            so.FindProperty("maxBuildings").intValue = placed + 2;
             so.ApplyModifiedPropertiesWithoutUndo();
         }
         return buildings;
@@ -576,11 +596,13 @@ public static class MapBuilder
     }
 
     static readonly CampSpec CastleSpec = new CampSpec { health = 800, wood = 40, gold = 30, rebuild = 180f,
-        colliderSize = new Vector2(3.9f, 0.8f), colliderOffset = new Vector2(0f, -1.48f) };
+        colliderSize = new Vector2(3.9f, 0.8f), colliderOffset = new Vector2(0f, -0.75f) };
     static readonly CampSpec TowerSpec = new CampSpec { health = 400, wood = 15, gold = 20, rebuild = 120f,
-        colliderSize = new Vector2(1.5f, 0.72f), colliderOffset = new Vector2(0f, -1.23f) };
+        colliderSize = new Vector2(1.25f, 0.72f), colliderOffset = new Vector2(0f, -0.43f) };
+    static readonly CampSpec BarracksSpec = new CampSpec { health = 350, wood = 20, gold = 15, rebuild = 120f,
+        colliderSize = new Vector2(2.36f, 0.78f), colliderOffset = new Vector2(0f, -0.72f) };
     static readonly CampSpec HouseSpec = new CampSpec { health = 250, wood = 25, gold = 10, rebuild = 120f,
-        colliderSize = new Vector2(1.4f, 0.7f), colliderOffset = new Vector2(0f, -0.85f) };
+        colliderSize = new Vector2(1.4f, 0.6f), colliderOffset = new Vector2(0f, -0.55f) };
 
     static void SetArray(SerializedProperty array, params Object[] items)
     {

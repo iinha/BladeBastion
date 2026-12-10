@@ -15,7 +15,7 @@ public class LaneWalker : MonoBehaviour, IWalker
     public void Init(EnemyCamp home)
     {
         camp = home;
-        post = home.GuardPost + Random.insideUnitCircle * 1.5f;
+        post = home.RandomPost();
         if (tide == null) tide = FindAnyObjectByType<Tide>();
         if (TryGetComponent(out CharacterBase unit)) unit.Walker = this;
         transform.rotation = Quaternion.identity;
@@ -45,7 +45,7 @@ public class LaneWalker : MonoBehaviour, IWalker
     public bool Allows(Vector2 position, Vector2 target)
     {
         if (camp == null) return true;
-        if (!Marching && (target - camp.GuardPost).sqrMagnitude > guardRadius * guardRadius) return false;
+        if (!Marching && (target - post).sqrMagnitude > guardRadius * guardRadius) return false;
         if (tide != null && tide.IsOpen) return true;
         BuildGrid grid = BuildGrid.Instance;
         return grid == null || grid.LandOf(position) == grid.LandOf(target);

@@ -27,6 +27,7 @@ public class EnemyDirector : MonoBehaviour
     [Min(1)] public int zone3FromDay = 5;
 
     [Header("Archer")]
+    [Range(0f, 1f)] public float archerBase = 0.3f;
     [Range(0f, 1f)] public float archerPerDay = 0.1f;
     [Range(0f, 1f)] public float archerMax = 0.5f;
 
@@ -50,7 +51,7 @@ public class EnemyDirector : MonoBehaviour
     int StayCount => Grow(stayBase, stayPerDay);
     int SquadSize => Grow(squadBase, squadPerDay);
     float SquadDelay => Mathf.Max(squadIntervalMin, squadInterval - squadIntervalPerDay * (dayNight.Day - 1));
-    float ArcherChance => Mathf.Min(archerMax, archerPerDay * (dayNight.Day - 1));
+    float ArcherChance => Mathf.Min(archerMax, archerBase + archerPerDay * (dayNight.Day - 1));
     float StatScale => 1f + statPerDay * (dayNight.Day - 1);
 
     bool Attacks(EnemyCamp camp) =>
