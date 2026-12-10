@@ -5,11 +5,13 @@ using UnityEngine.UI;
 public class Tutorial : MonoBehaviour
 {
     const string DoneKey = "tutorial_done";
+    public static bool IsDone => PlayerPrefs.GetInt(DoneKey) == 1;
 
     [SerializeField] DayNight dayNight;
     [SerializeField] PlayerController player;
     [SerializeField] BuildMenu buildMenu;
     [SerializeField] Transform monastery;
+    [SerializeField] GuideMenu guide;
 
     [Header("Mục tiêu trên UI")]
     [SerializeField] RectTransform joystick;
@@ -164,6 +166,7 @@ public class Tutorial : MonoBehaviour
         PlayerPrefs.SetInt(DoneKey, 1);
         PlayerPrefs.Save();
         Hide();
+        if (guide != null) guide.OpenFirstTime();
     }
 
     void Hide()
@@ -175,5 +178,9 @@ public class Tutorial : MonoBehaviour
     }
 
     [ContextMenu("Reset tutorial")]
-    void ResetTutorial() => PlayerPrefs.DeleteKey(DoneKey);
+    void ResetTutorial()
+    {
+        PlayerPrefs.DeleteKey(DoneKey);
+        PlayerPrefs.DeleteKey("guide_seen");
+    }
 }

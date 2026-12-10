@@ -105,6 +105,7 @@ public static class SettingsPanelBuilder
         so.FindProperty("musicIcon").objectReferenceValue = musicIcon;
         so.FindProperty("sfxIcon").objectReferenceValue = sfxIcon;
         so.ApplyModifiedProperties();
+        GuidePanelBuilder.LinkOpenButtons();
 
         EditorSceneManager.MarkSceneDirty(panel.gameObject.scene);
         Selection.activeObject = board.gameObject;
@@ -182,7 +183,7 @@ public static class SettingsPanelBuilder
 
         RectTransform slideArea = Node("Handle Slide Area", root, Vector2.zero, Vector2.zero);
         Stretch(slideArea, 50f, 50f);
-        Image handle = Picture("Handle", slideArea, "Buttons/TinyRoundBlueButton.png", Vector2.zero, new Vector2(56, -8));
+        Image handle = Picture("Handle", slideArea, "Buttons/TinyRoundRedButton.png", Vector2.zero, new Vector2(56, -8));
         handle.raycastTarget = true;
 
         Slider slider = root.gameObject.AddComponent<Slider>();
