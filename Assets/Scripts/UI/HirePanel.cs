@@ -56,6 +56,11 @@ public class HirePanel : MonoBehaviour
     void Update()
     {
         if (current == null && !ReferenceEquals(current, null)) Show(null);
+        if (Hud.InputLocked)
+        {
+            if (current != null) Show(null);
+            return;
+        }
 
         if (TapInput.TryGetTap(out Vector2 screen)) HandleTap(screen);
     }

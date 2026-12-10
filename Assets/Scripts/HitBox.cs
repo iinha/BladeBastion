@@ -5,6 +5,10 @@ using UnityEngine;
 public class HitBox : MonoBehaviour
 {
     [Min(0)] public int damage = 40;
+
+    [Header("Lóe đỏ khi trúng (chỉ bật cho đòn của Player)")]
+    [SerializeField] bool flash;
+
     private Collider2D hitCollider;
     private readonly HashSet<HealthSystem> hitTargets = new HashSet<HealthSystem>();
     void Awake()
@@ -18,9 +22,10 @@ public class HitBox : MonoBehaviour
     void OnTriggerEnter2D(Collider2D collision)
     {
         HealthSystem health = collision.GetComponentInParent<HealthSystem>();
-        if (health != null && hitTargets.Add(health))
+        if (health != null && !health.IsDead && hitTargets.Add(health))
         {
             health.TakeDamage(damage);
+            if (flash) HitFlash.Play(health.gameObject);
         }
     }
 }

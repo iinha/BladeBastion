@@ -92,6 +92,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   damage: 40
+  flash: 1
 --- !u!1 &6279426673285679438
 GameObject:
   m_ObjectHideFlags: 0

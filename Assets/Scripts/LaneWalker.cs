@@ -2,6 +2,8 @@ using UnityEngine;
 
 public class LaneWalker : MonoBehaviour, IWalker
 {
+    public static readonly System.Collections.Generic.List<LaneWalker> All = new System.Collections.Generic.List<LaneWalker>();
+
     public float arriveDistance = 0.6f;
 
     static Tide tide;
@@ -11,12 +13,17 @@ public class LaneWalker : MonoBehaviour, IWalker
 
     public bool Marching { get; private set; }
 
+    public CharacterBase Unit { get; private set; }
+
+    void OnEnable() => All.Add(this);
+    void OnDisable() => All.Remove(this);
+
     public void Init(EnemyCamp home)
     {
         camp = home;
         post = home.RandomPost();
         if (tide == null) tide = FindAnyObjectByType<Tide>();
-        if (TryGetComponent(out CharacterBase unit)) unit.Walker = this;
+        if (TryGetComponent(out CharacterBase unit)) { unit.Walker = this; Unit = unit; }
         transform.rotation = Quaternion.identity;
         if (TryGetComponent(out Rigidbody2D body)) body.freezeRotation = true;
     }

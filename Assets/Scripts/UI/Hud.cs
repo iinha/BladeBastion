@@ -32,9 +32,18 @@ public class Hud : MonoBehaviour
 
     [Header("Hồi sinh")]
     [SerializeField] Image respawnFill;
-    [SerializeField] TMP_Text respawnText;
+
+    [Header("Chỉ hướng địch đang giao tranh")]
+    [SerializeField] Sprite threatBack;
+    [SerializeField] Sprite threatIcon;
+    [SerializeField] Sprite threatArrow;
+
+    // Đang chờ hồi sinh: khóa mọi tương tác của người chơi.
+    public static bool InputLocked { get; private set; }
 
     PlayerController hero;
+    GameObject respawnBanner;
+    TMP_Text respawnBannerText;
     int shownSecond = -1;
     int shownRespawn = -1;
     int shownWood = -1;
@@ -59,7 +68,41 @@ public class Hud : MonoBehaviour
         RefreshNight(dayNight.IsNight);
 
         hero = player.GetComponent<PlayerController>();
+        CreateRespawnBanner();
         RefreshRespawn();
+
+        if (threatBack != null && threatIcon != null)
+            ThreatPointer.Create(transform, player.transform, threatBack, threatIcon, threatArrow);
+    }
+    // Phủ tối nhẹ cả màn hình + chữ đếm ngược ở giữa. Nằm trên cùng HUD và chặn mọi lần chạm,
+    // nên lúc chờ hồi sinh không bấm được nút nào, cũng không chạm được nhà trên map.
+    void CreateRespawnBanner()
+    {
+        respawnBanner = new GameObject("RespawnBanner", typeof(RectTransform), typeof(Image));
+        var rect = (RectTransform)respawnBanner.transform;
+        rect.SetParent(transform, false);
+        rect.SetAsLastSibling();
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = rect.offsetMax = Vector2.zero;
+        Image dim = respawnBanner.GetComponent<Image>();
+        dim.color = new Color(0f, 0f, 0f, 0.35f);
+        dim.raycastTarget = true;
+
+        var label = new GameObject("Text", typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
+        label.rectTransform.SetParent(rect, false);
+        label.rectTransform.anchorMin = label.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+        label.rectTransform.sizeDelta = new Vector2(900f, 140f);
+        if (dayText != null) label.font = dayText.font;
+        label.fontSize = 84;
+        label.alignment = TextAlignmentOptions.Center;
+        label.textWrappingMode = TextWrappingModes.NoWrap;
+        label.color = Color.white;
+        label.outlineWidth = 0.2f;
+        label.outlineColor = new Color32(40, 28, 20, 255);
+        label.raycastTarget = false;
+        respawnBannerText = label;
+        respawnBanner.SetActive(false);
     }
         void Update()
     {
@@ -75,6 +118,7 @@ public class Hud : MonoBehaviour
     }
     void OnDestroy()
     {
+        InputLocked = false;
         if (ResourceManager.Instance != null)
         {
             ResourceManager.Instance.Changed -= RefreshResources;
@@ -132,10 +176,14 @@ public class Hud : MonoBehaviour
         respawnFill.fillAmount = hero.RespawnLeft;
 
         int second = hero.RespawnSeconds;
-        if (second == shownRespawn || respawnText == null) return;
+        if (second == shownRespawn) return;
         shownRespawn = second;
-        respawnText.gameObject.SetActive(second > 0);
-        respawnText.text = second.ToString();
+        if (respawnBanner != null)
+        {
+            respawnBanner.SetActive(second > 0);
+            InputLocked = second > 0;
+            respawnBannerText.text = $"Hồi sinh sau {second}";
+        }
     }
     void RefreshNight(bool night)
     {

@@ -52,7 +52,7 @@ public class GameResult : MonoBehaviour
         recordFrame.SetActive(newRecord);
         AudioManager.Instance.StopBgm();
         AudioManager.Instance.PlaySound("lose");
-        Show("Thất bại", $"{day} ngày");
+        Show("Tổng kết", $"{day} ngày");
     }
     public void Win() => Show("Chiến thắng", "Đã chiếm hết trại địch.");
 

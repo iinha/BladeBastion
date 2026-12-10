@@ -87,6 +87,9 @@ public class PlayerController : MonoBehaviour
     void HandleDeath()
     {
         StopAllCoroutines();
+        Color color = spriteRenderer.color;
+        color.a = 1f;
+        spriteRenderer.color = color;
         attackCollider.enabled = false;
         direction = Vector2.zero;
         animator.ResetTrigger("Attack");
@@ -111,6 +114,20 @@ public class PlayerController : MonoBehaviour
         transform.position = home.spawnPoint.position;
         SetVisible(true);
         health.ResetHealth();
+        StartCoroutine(BlinkRoutine());
+    }
+    IEnumerator BlinkRoutine()
+    {
+        const float length = 1.5f, step = 0.1f;
+        Color color = spriteRenderer.color;
+        for (float time = 0f; time < length && !health.IsDead; time += step)
+        {
+            color.a = color.a < 1f ? 1f : 0.35f;
+            spriteRenderer.color = color;
+            yield return new WaitForSeconds(step);
+        }
+        color.a = 1f;
+        spriteRenderer.color = color;
     }
     void SetVisible(bool visible)
     {

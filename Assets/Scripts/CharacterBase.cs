@@ -13,6 +13,7 @@ public abstract class CharacterBase : MonoBehaviour
     public float interactRange=1f;
     public float moveSpeed=2f;
     protected Transform currentTarget;
+    public bool InCombat => currentTarget != null;
     public IWalker Walker { get; set; }
     protected Rigidbody2D rb;
     protected Animator animator;
