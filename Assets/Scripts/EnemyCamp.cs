@@ -11,7 +11,9 @@ public class EnemyCamp : MonoBehaviour
     [Min(0)] public int maxBuildings = 6;
     public bool rebuilds = true;
     [Min(1f)] public float growInterval = 180f;
-    public float growRadius = 6f;
+    public float growRadius = 5f;
+    // Lính gác chỉ đánh mục tiêu trong vòng này quanh tâm trại; cây/vàng mọc cách tâm >= fromCamp (9).
+    public float territory = 6.5f;
     [SerializeField] LayerMask unitLayers;
 
     const int Tries = 30;
@@ -104,12 +106,14 @@ public class EnemyCamp : MonoBehaviour
         int land = grid != null ? grid.LandOf(origin) : 0;
         for (int i = 0; i < Tries; i++)
         {
-            Vector2 point = origin + new Vector2(Random.Range(-6f, 12f) * forward, Random.Range(-5.5f, 5.5f));
+            Vector2 point = origin + new Vector2(Random.Range(-5f, 5f) * forward, Random.Range(-4.5f, 4.5f));
             if (grid != null && grid.LandOf(point) != land) continue;
             if (!InsideBuilding(point)) return point;
         }
         return origin + Random.insideUnitCircle * 1.5f;
     }
+
+    public bool InTerritory(Vector2 point) => (point - GuardPost).sqrMagnitude <= territory * territory;
 
     bool InsideBuilding(Vector2 point)
     {

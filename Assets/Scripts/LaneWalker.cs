@@ -2,7 +2,6 @@ using UnityEngine;
 
 public class LaneWalker : MonoBehaviour, IWalker
 {
-    public float guardRadius = 6f;
     public float arriveDistance = 0.6f;
 
     static Tide tide;
@@ -45,7 +44,7 @@ public class LaneWalker : MonoBehaviour, IWalker
     public bool Allows(Vector2 position, Vector2 target)
     {
         if (camp == null) return true;
-        if (!Marching && (target - post).sqrMagnitude > guardRadius * guardRadius) return false;
+        if (!Marching && !camp.InTerritory(target)) return false;
         if (tide != null && tide.IsOpen) return true;
         BuildGrid grid = BuildGrid.Instance;
         return grid == null || grid.LandOf(position) == grid.LandOf(target);

@@ -29,7 +29,7 @@ public class MapSettings : ScriptableObject
 
     [Header("Khoảng cách tối thiểu (ô)")]
     [Min(0)] public float fromBase = 8f;
-    [Min(0)] public float fromCamp = 6f;
+    [Min(0)] public float fromCamp = 9f;
     [Min(0)] public float betweenResources = 2f;
 
     [Header("Mây che vùng chưa mở")]

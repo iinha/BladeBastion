@@ -13,7 +13,7 @@ public class ResourceSpawner : MonoBehaviour
 
     [Header("Khoảng cách (ô)")]
     public float fromBase = 8f;
-    public float fromCamp = 6f;
+    public float fromCamp = 9f;
     public float betweenResources = 2f;
     public float clusterRadius = 4f;
     public float fromUnits = 1.5f;

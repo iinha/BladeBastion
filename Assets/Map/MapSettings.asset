@@ -14,17 +14,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   seed: 7
   zone1:
-    trees: 14
-    goldStones: 10
+    trees: 28
+    goldStones: 20
   zone2:
-    trees: 10
-    goldStones: 12
+    trees: 20
+    goldStones: 24
   zone3:
-    trees: 6
-    goldStones: 14
+    trees: 12
+    goldStones: 28
   treesPerCluster: 4
   goldPerCluster: 3
   clusterRadius: 4
   fromBase: 8
-  fromCamp: 6
+  fromCamp: 9
   betweenResources: 2

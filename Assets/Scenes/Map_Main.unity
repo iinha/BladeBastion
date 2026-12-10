@@ -15383,7 +15383,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 1
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 8192
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -15445,7 +15445,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0.5}
   m_AnchorMax: {x: 0, y: 0.5}
-  m_AnchoredPosition: {x: 120, y: 0}
+  m_AnchoredPosition: {x: 130, y: 0}
   m_SizeDelta: {x: 150, y: 64}
   m_Pivot: {x: 0, y: 0.5}
 --- !u!1 &28625748
@@ -40314,11 +40314,11 @@ MonoBehaviour:
   treePrefab: {fileID: 4143806618484578580, guid: 1370ec332f3c6c14b948c6ef00891ca3, type: 3}
   goldPrefab: {fileID: 5967851430499246962, guid: dc1d59b4606f5ae42a2d99f5c9e96d62, type: 3}
   home: {fileID: 1288289665}
-  targetTrees: 6
-  targetGold: 14
+  targetTrees: 12
+  targetGold: 28
   interval: 30
   fromBase: 8
-  fromCamp: 6
+  fromCamp: 9
   betweenResources: 2
   clusterRadius: 4
   fromUnits: 1.5
@@ -40341,11 +40341,11 @@ MonoBehaviour:
   treePrefab: {fileID: 4143806618484578580, guid: 1370ec332f3c6c14b948c6ef00891ca3, type: 3}
   goldPrefab: {fileID: 5967851430499246962, guid: dc1d59b4606f5ae42a2d99f5c9e96d62, type: 3}
   home: {fileID: 1288289665}
-  targetTrees: 10
-  targetGold: 12
+  targetTrees: 20
+  targetGold: 24
   interval: 30
   fromBase: 8
-  fromCamp: 6
+  fromCamp: 9
   betweenResources: 2
   clusterRadius: 4
   fromUnits: 1.5
@@ -40368,11 +40368,11 @@ MonoBehaviour:
   treePrefab: {fileID: 4143806618484578580, guid: 1370ec332f3c6c14b948c6ef00891ca3, type: 3}
   goldPrefab: {fileID: 5967851430499246962, guid: dc1d59b4606f5ae42a2d99f5c9e96d62, type: 3}
   home: {fileID: 1288289665}
-  targetTrees: 14
-  targetGold: 10
+  targetTrees: 28
+  targetGold: 20
   interval: 15
   fromBase: 8
-  fromCamp: 6
+  fromCamp: 9
   betweenResources: 2
   clusterRadius: 4
   fromUnits: 1.5
@@ -87478,7 +87478,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 1
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 8192
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -87540,7 +87540,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0.5}
   m_AnchorMax: {x: 0, y: 0.5}
-  m_AnchoredPosition: {x: 120, y: 0}
+  m_AnchoredPosition: {x: 130, y: 0}
   m_SizeDelta: {x: 150, y: 64}
   m_Pivot: {x: 0, y: 0.5}
 --- !u!1 &1062696147
