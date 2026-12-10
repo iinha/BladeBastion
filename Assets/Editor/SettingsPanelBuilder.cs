@@ -46,7 +46,7 @@ public static class SettingsPanelBuilder
         Undo.RegisterCreatedObjectUndo(board.gameObject, UndoName);
 
         Image ribbon = Picture("Ribbon", board.transform, "Ribbons/BigRibbons 2.png", new Vector2(0, 244), new Vector2(540, 128), true);
-        Label("Title", ribbon.transform, "Cài đặt", 48, new Vector2(0, 12), new Vector2(360, 80));
+        Label("Title", ribbon.transform, "Cài đặt", 48, new Vector2(0, 0), new Vector2(360, 80));
 
         Button close = MakeButton(Picture("CloseButton", board.transform, "Buttons/TinyRoundRedButton.png", new Vector2(292, 216), new Vector2(96, 96)));
         Picture("Icon", close.transform, "Icons/Icon_09.png", new Vector2(0, 2), new Vector2(64, 64));
@@ -56,7 +56,7 @@ public static class SettingsPanelBuilder
         Button sfxIcon = MakeButton(Picture("SfxIcon", board.transform, "Icons/Icon_05.png", new Vector2(-188, -45), new Vector2(96, 96)));
         Slider sfxSlider = MakeSlider("SfxSlider", board.transform, new Vector2(73, -45));
 
-        Button restart = MakeButton(Picture("RestartButton", board.transform, "Buttons/BigRedButton_Regular.png", new Vector2(-137, -175), new Vector2(262, 128), true));
+        Button restart = MakeButton(Picture("RestartButton", board.transform, "Buttons/BigBlueButton_Regular.png", new Vector2(-137, -175), new Vector2(262, 128), true));
         Picture("Icon", restart.transform, "Icons/Icon_08.png", new Vector2(-72, 6), new Vector2(52, 52));
         Label("Text", restart.transform, "Chơi lại", 36, new Vector2(22, 8), new Vector2(150, 64));
 

@@ -12,7 +12,7 @@ public class Tide : MonoBehaviour
     public bool IsOpen { get; private set; } // AI địch sẽ hỏi biến này trước khi qua sông
 
     Tilemap sand, sandFoam, block;
-    Collider2D blockCollider;
+    Rigidbody2D blockBody;
     Transform shores;
     Coroutine running;
 
@@ -22,7 +22,7 @@ public class Tide : MonoBehaviour
         sand = transform.Find("Tide/Sand").GetComponent<Tilemap>();
         sandFoam = transform.Find("Tide/SandFoam").GetComponent<Tilemap>();
         block = transform.Find("Tide/Block").GetComponent<Tilemap>();
-        blockCollider = block.GetComponent<CompositeCollider2D>();
+        blockBody = block.GetComponent<Rigidbody2D>();
         shores = transform.Find("Tide/Shores");
         SetAlpha(0f);
     }
@@ -47,7 +47,7 @@ public class Tide : MonoBehaviour
     IEnumerator Ebb()
     {
         yield return Fade(1f);
-        blockCollider.enabled = false;
+        blockBody.simulated = false;
         IsOpen = true;
     }
 
@@ -56,7 +56,7 @@ public class Tide : MonoBehaviour
     {
         IsOpen = false;
         MovePlayerToShore();
-        blockCollider.enabled = true;
+        blockBody.simulated = true;
         yield return Fade(0f);
     }
 
