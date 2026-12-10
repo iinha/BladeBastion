@@ -83,6 +83,7 @@ public class HireBuilding : MonoBehaviour
     {
         Alive++;
         unit.OnDied += HandleUnitDied;
+        if (!unit.TryGetComponent(out PawnAI _)) unit.gameObject.AddComponent<GuardPost>().Init();
     }
     void HandleUnitDied()
     {

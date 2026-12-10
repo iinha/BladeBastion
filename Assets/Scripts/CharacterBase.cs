@@ -1,5 +1,11 @@
 using UnityEngine;
 
+public interface IWalker
+{
+    bool TryGetDestination(Vector2 position, out Vector2 destination);
+    bool Allows(Vector2 position, Vector2 target);
+}
+
 public abstract class CharacterBase : MonoBehaviour
 {
     public LayerMask targetLayer;
@@ -7,7 +13,7 @@ public abstract class CharacterBase : MonoBehaviour
     public float interactRange=1f;
     public float moveSpeed=2f;
     protected Transform currentTarget;
-    public LaneWalker Walker { get; set; }
+    public IWalker Walker { get; set; }
     protected Rigidbody2D rb;
     protected Animator animator;
 
@@ -17,6 +23,7 @@ public abstract class CharacterBase : MonoBehaviour
     [SerializeField] float stuckDistance = 0.3f;
     [SerializeField] float giveUpTime = 5f;
 
+    const float BodyWidth = 0.5f, BodyHeight = 0.9f;
     Collider2D solid;
     int detourSide;
     readonly RaycastHit2D[] castHits = new RaycastHit2D[4];
@@ -30,6 +37,18 @@ public abstract class CharacterBase : MonoBehaviour
         rb = GetComponent<Rigidbody2D>();
         animator=GetComponent<Animator>();
         if (obstacleLayers == 0) obstacleLayers = LayerMask.GetMask("Default", "AllyBuilding");
+        EnsureBody();
+    }
+
+    void EnsureBody()
+    {
+        if (Solid() != null) return;
+        float feet = SortByBase.BaseOffset(GetComponent<Collider2D>());
+        float scale = Mathf.Abs(transform.lossyScale.y);
+        var body = gameObject.AddComponent<CapsuleCollider2D>();
+        body.size = new Vector2(BodyWidth, BodyHeight) / scale;
+        body.offset = new Vector2(0f, (feet + BodyHeight * 0.5f) / scale);
+        solid = body;
     }
     protected virtual void Update()
     {
