@@ -7,11 +7,13 @@ public class GameResult : MonoBehaviour
     [SerializeField] HealthSystem home;
     [SerializeField] DayNight dayNight;
     const string BestKey = "BestDay";
+    const string MenuScene = "Menu";
     public static int BestDay => PlayerPrefs.GetInt(BestKey, 0);
     [SerializeField] GameObject panel;
     [SerializeField] TMP_Text title;
     [SerializeField] TMP_Text message;
     [SerializeField] Button restartButton;
+    [SerializeField] Button menuButton;
     [SerializeField] Image bestRibbon;
     [SerializeField] TMP_Text bestText;
     [SerializeField] GameObject recordFrame;
@@ -26,6 +28,8 @@ public class GameResult : MonoBehaviour
         panel.SetActive(false);
         restartButton.onClick.AddListener(Restart);
         restartButton.AddTapSound();
+        menuButton.onClick.AddListener(GoToMenu);
+        menuButton.AddTapSound();
         home.OnDied += Lose;
     }
     void OnDestroy()
@@ -65,5 +69,12 @@ public class GameResult : MonoBehaviour
     public static void Restart()
     {
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+    }
+
+    public static void GoToMenu()
+    {
+        Time.timeScale = 1f;
+        AudioManager.Instance.SetNight(false);
+        SceneManager.LoadScene(MenuScene);
     }
 }

@@ -18,18 +18,37 @@ public static class SettingsPanelBuilder
     {
         if (Application.isPlaying) return;
         Hud hud = Object.FindAnyObjectByType<Hud>();
-        Transform canvas = hud != null ? hud.transform : null;
-        Transform panel = canvas != null ? canvas.Find("SettingsPanel") : null;
-        Transform openButton = canvas != null ? canvas.Find("SettingsButton") : null;
-        if (panel == null || openButton == null || !openButton.TryGetComponent(out Button open))
+        MainMenu mainMenu = hud == null ? Object.FindAnyObjectByType<MainMenu>() : null;
+        bool inGame = hud != null;
+        Transform owner = inGame ? hud.transform : mainMenu != null ? mainMenu.transform : null;
+        Transform root = inGame ? owner : MenuPanelOf(mainMenu);
+        if (root == null)
         {
-            Debug.LogError("Không thấy Canvas/SettingsPanel hoặc Canvas/SettingsButton (có Button).");
+            Debug.LogError("Không thấy Canvas có Hud (màn chơi) hoặc MainMenu có Menu Panel (màn Menu).");
             return;
         }
         font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
 
         Undo.IncrementCurrentGroup();
         Undo.SetCurrentGroupName(UndoName);
+        Transform panel = root.Find("SettingsPanel");
+        Transform openButton = root.Find("SettingsButton");
+        if (!inGame)
+        {
+            if (openButton == null) openButton = MakeOpenButton(root);
+            if (panel == null)
+            {
+                panel = Node("SettingsPanel", root, Vector2.zero, Vector2.zero);
+                Undo.RegisterCreatedObjectUndo(panel.gameObject, UndoName);
+            }
+            panel.SetAsLastSibling();
+        }
+        if (panel == null || openButton == null || !openButton.TryGetComponent(out Button open))
+        {
+            Debug.LogError("Không thấy Canvas/SettingsPanel hoặc Canvas/SettingsButton (có Button).");
+            return;
+        }
+
         for (int i = panel.childCount - 1; i >= 0; i--)
             Undo.DestroyObjectImmediate(panel.GetChild(i).gameObject);
 
@@ -42,35 +61,41 @@ public static class SettingsPanelBuilder
         dim.color = new Color(0f, 0f, 0f, 0.59f);
         dim.raycastTarget = true;
 
-        Image board = Picture("Board", panel, "Banners/Banner.png", Vector2.zero, new Vector2(680, 600), true);
+        float y = inGame ? 0f : -40f;
+        Image board = Picture("Board", panel, "Banners/Banner.png", Vector2.zero, new Vector2(680, inGame ? 600 : 520), true);
         Undo.RegisterCreatedObjectUndo(board.gameObject, UndoName);
 
-        Image ribbon = Picture("Ribbon", board.transform, "Ribbons/BigRibbons 2.png", new Vector2(0, 244), new Vector2(540, 128), true);
+        Image ribbon = Picture("Ribbon", board.transform, "Ribbons/BigRibbons 2.png", new Vector2(0, 244 + y), new Vector2(540, 128), true);
         Label("Title", ribbon.transform, "Cài đặt", 48, new Vector2(0, 0), new Vector2(360, 80));
 
-        Button close = MakeButton(Picture("CloseButton", board.transform, "Buttons/TinyRoundRedButton.png", new Vector2(292, 216), new Vector2(96, 96)));
+        Button close = MakeButton(Picture("CloseButton", board.transform, "Buttons/TinyRoundRedButton.png", new Vector2(255, 201 + y), new Vector2(96, 96)));
         Picture("Icon", close.transform, "Icons/Icon_09.png", new Vector2(0, 2), new Vector2(64, 64));
 
-        Button musicIcon = MakeButton(Picture("MusicIcon", board.transform, "Icons/Icon_12.png", new Vector2(-188, 90), new Vector2(96, 96)));
-        Slider musicSlider = MakeSlider("MusicSlider", board.transform, new Vector2(73, 90));
-        Button sfxIcon = MakeButton(Picture("SfxIcon", board.transform, "Icons/Icon_05.png", new Vector2(-188, -45), new Vector2(96, 96)));
-        Slider sfxSlider = MakeSlider("SfxSlider", board.transform, new Vector2(73, -45));
+        Button musicIcon = MakeButton(Picture("MusicIcon", board.transform, "Icons/Icon_12.png", new Vector2(-188, 90 + y), new Vector2(96, 96)));
+        Slider musicSlider = MakeSlider("MusicSlider", board.transform, new Vector2(73, 90 + y));
+        Button sfxIcon = MakeButton(Picture("SfxIcon", board.transform, "Icons/Icon_05.png", new Vector2(-188, -45 + y), new Vector2(96, 96)));
+        Slider sfxSlider = MakeSlider("SfxSlider", board.transform, new Vector2(73, -45 + y));
 
-        Button restart = MakeButton(Picture("RestartButton", board.transform, "Buttons/BigBlueButton_Regular.png", new Vector2(-137, -175), new Vector2(262, 128), true));
-        Picture("Icon", restart.transform, "Icons/Icon_08.png", new Vector2(-72, 6), new Vector2(52, 52));
-        Label("Text", restart.transform, "Chơi lại", 36, new Vector2(22, 8), new Vector2(150, 64));
+        Button restart = null, home = null;
+        if (inGame)
+        {
+            restart = MakeButton(Picture("RestartButton", board.transform, "Buttons/BigBlueButton_Regular.png", new Vector2(-140, -175), new Vector2(260, 104), true));
+            Label("Text", restart.transform, "Chơi lại", 40, Vector2.zero, new Vector2(200, 64));
+            TutorialPanelBuilder.WoodStyle(restart);
 
-        Button resume = MakeButton(Picture("ResumeButton", board.transform, "Buttons/BigBlueButton_Regular.png", new Vector2(141, -175), new Vector2(262, 128), true));
-        Label("Text", resume.transform, "Tiếp tục", 36, new Vector2(-22, 8), new Vector2(150, 64));
-        Picture("Icon", resume.transform, "Icons/Icon_07.png", new Vector2(72, 6), new Vector2(52, 52));
+            home = MakeButton(Picture("MenuButton", board.transform, "Buttons/BigBlueButton_Regular.png", new Vector2(140, -175), new Vector2(260, 104), true));
+            Label("Text", home.transform, "Về menu", 40, Vector2.zero, new Vector2(200, 64));
+            TutorialPanelBuilder.WoodStyle(home);
+        }
 
-        if (!canvas.TryGetComponent(out SettingsMenu menu)) menu = Undo.AddComponent<SettingsMenu>(canvas.gameObject);
+        if (!owner.TryGetComponent(out SettingsMenu menu)) menu = Undo.AddComponent<SettingsMenu>(owner.gameObject);
         var so = new SerializedObject(menu);
+        so.FindProperty("inGame").boolValue = inGame;
         so.FindProperty("openButton").objectReferenceValue = open;
         so.FindProperty("panel").objectReferenceValue = panel.gameObject;
         so.FindProperty("closeButton").objectReferenceValue = close;
-        so.FindProperty("resumeButton").objectReferenceValue = resume;
         so.FindProperty("restartButton").objectReferenceValue = restart;
+        so.FindProperty("menuButton").objectReferenceValue = home;
         so.FindProperty("musicSlider").objectReferenceValue = musicSlider;
         so.FindProperty("sfxSlider").objectReferenceValue = sfxSlider;
         so.FindProperty("musicIcon").objectReferenceValue = musicIcon;
@@ -80,6 +105,24 @@ public static class SettingsPanelBuilder
         EditorSceneManager.MarkSceneDirty(panel.gameObject.scene);
         Selection.activeObject = board.gameObject;
         Debug.Log("Đã dựng bảng Cài đặt. Bấm Ctrl+S để lưu scene.");
+    }
+
+    static Transform MenuPanelOf(MainMenu mainMenu)
+    {
+        if (mainMenu == null) return null;
+        var menuPanel = new SerializedObject(mainMenu).FindProperty("menuPanel").objectReferenceValue as GameObject;
+        return menuPanel != null ? menuPanel.transform : null;
+    }
+
+    static Transform MakeOpenButton(Transform parent)
+    {
+        Image icon = Picture("SettingsButton", parent, "Icons/Icon_10.png", Vector2.zero, new Vector2(128, 128));
+        RectTransform rect = icon.rectTransform;
+        rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.one;
+        rect.anchoredPosition = new Vector2(-16, -30);
+        MakeButton(icon);
+        Undo.RegisterCreatedObjectUndo(icon.gameObject, UndoName);
+        return rect;
     }
 
     static RectTransform Node(string name, Transform parent, Vector2 position, Vector2 size)
@@ -129,12 +172,12 @@ public static class SettingsPanelBuilder
         Stretch(bar.rectTransform, 0f, 0f);
 
         RectTransform fillArea = Node("Fill Area", root, Vector2.zero, Vector2.zero);
-        Stretch(fillArea, 50f, 50f);
+        Stretch(fillArea, 80f, 80f);
         Image fill = Picture("Fill", fillArea, "Bars/BigBar_Fill.png", Vector2.zero, Vector2.zero);
         Stretch(fill.rectTransform, 0f, 0f);
 
         RectTransform slideArea = Node("Handle Slide Area", root, Vector2.zero, Vector2.zero);
-        Stretch(slideArea, 50f, 50f);
+        Stretch(slideArea, 80f, 80f);
         Image handle = Picture("Handle", slideArea, "Buttons/TinyRoundBlueButton.png", Vector2.zero, new Vector2(56, -8));
         handle.raycastTarget = true;
 

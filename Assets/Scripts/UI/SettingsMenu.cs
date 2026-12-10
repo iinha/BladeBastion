@@ -5,11 +5,12 @@ using UnityEngine.UI;
 
 public class SettingsMenu : MonoBehaviour
 {
+    [SerializeField] bool inGame = true;
     [SerializeField] Button openButton;
     [SerializeField] GameObject panel;
     [SerializeField] Button closeButton;
-    [SerializeField] Button resumeButton;
     [SerializeField] Button restartButton;
+    [SerializeField] Button menuButton;
 
     [Header("Âm lượng")]
     [SerializeField] Slider musicSlider;
@@ -25,9 +26,14 @@ public class SettingsMenu : MonoBehaviour
         panel.SetActive(false);
         openButton.onClick.AddListener(Open);
         closeButton.onClick.AddListener(Close);
-        resumeButton.onClick.AddListener(Close);
-        restartButton.onClick.AddListener(() => { Close(); GameResult.Restart(); });
-        foreach (Button b in new[] { openButton, closeButton, resumeButton, restartButton, musicIcon, sfxIcon })
+        if (inGame)
+        {
+            restartButton.onClick.AddListener(() => { Close(); GameResult.Restart(); });
+            menuButton.onClick.AddListener(() => { Close(); GameResult.GoToMenu(); });
+            restartButton.AddTapSound();
+            menuButton.AddTapSound();
+        }
+        foreach (Button b in new[] { openButton, closeButton, musicIcon, sfxIcon })
             b.AddTapSound();
 
         AudioManager audio = AudioManager.Instance;
@@ -66,11 +72,16 @@ public class SettingsMenu : MonoBehaviour
 
     void ShowMuted(Button icon, float value) => icon.image.color = value > 0f ? Color.white : mutedColor;
 
+    void OnApplicationPause(bool paused)
+    {
+        if (paused && inGame) Open();
+    }
+
     void Open()
     {
         if (Time.timeScale == 0f) return;
         panel.SetActive(true);
-        Time.timeScale = 0f;
+        if (inGame) Time.timeScale = 0f;
     }
 
     void Close()

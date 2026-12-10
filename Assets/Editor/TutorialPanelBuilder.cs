@@ -48,7 +48,7 @@ public static class TutorialPanelBuilder
     }
 
     // Ảnh trên nút gốc thành viền sáng vàng, thêm con "Wood" làm mặt gỗ (vẽ sau viền, trước chữ).
-    static void WoodStyle(Button button)
+    internal static void WoodStyle(Button button)
     {
         var root = (RectTransform)button.transform;
         Undo.RecordObject(root, "Wood");
