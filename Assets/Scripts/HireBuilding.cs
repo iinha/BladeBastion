@@ -71,19 +71,46 @@ public class HireBuilding : MonoBehaviour
         {
             Vector3 offset = Random.insideUnitCircle * 0.5f;
             Vector3 position = spawnPoint.position + offset;
+            int slot = HiresPawns ? -1 : FreeSlot();
+            if (slot >= 0) position = SlotPosition(slot);
             HealthSystem unit = Instantiate(unitPrefab, position, Quaternion.identity);
             if(unit.TryGetComponent(out PawnAI pawn)) pawn.startTask = task;
-            Register(unit);
+            Register(unit, slot);
         }
         AudioManager.Instance.PlaySound("summon");
         Changed?.Invoke();
         return true;
     }
-    void Register(HealthSystem unit)
+    void Register(HealthSystem unit, int slot = -1)
     {
         Alive++;
         unit.OnDied += HandleUnitDied;
-        if (!unit.TryGetComponent(out PawnAI _)) unit.gameObject.AddComponent<GuardPost>().Init();
+        if (unit.TryGetComponent(out PawnAI _)) return;
+        bool hired = slot >= 0;
+        if (slot < 0) slot = FreeSlot();
+        while (slots.Count <= slot) slots.Add(null);
+        slots[slot] = unit;
+        unit.gameObject.AddComponent<GuardPost>().Init(SlotPosition(slot), hired);
+    }
+
+    readonly List<HealthSystem> slots = new List<HealthSystem>();
+
+    int FreeSlot()
+    {
+        for (int i = 0; i < slots.Count; i++)
+            if (slots[i] == null || slots[i].IsDead) return i;
+        return slots.Count;
+    }
+
+    public Vector2 SlotPosition(int i)
+    {
+        Vector2 origin = spawnPoint != null ? spawnPoint.position : transform.position;
+        Vector2 forward = (origin - (Vector2)transform.position).normalized;
+        if (forward == Vector2.zero) forward = Vector2.down;
+        Vector2 side = new Vector2(-forward.y, forward.x);
+        int row = i / 3, col = i % 3;
+        float x = row % 2 == 0 ? col - 1 : col - 0.5f;
+        return origin + side * x + forward * (row * 0.9f);
     }
     void HandleUnitDied()
     {

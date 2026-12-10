@@ -23,6 +23,8 @@ public class PawnAI: CharacterBase
     float closest, progressTime;
     WorkPoint skipped;
     float skipUntil;
+    protected override bool Crowds => false;
+
     protected override void Awake()
     {
         base.Awake();

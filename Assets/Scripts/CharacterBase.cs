@@ -35,17 +35,28 @@ public abstract class CharacterBase : MonoBehaviour
     protected virtual void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
+        rb.freezeRotation = true;
         animator=GetComponent<Animator>();
         if (obstacleLayers == 0) obstacleLayers = LayerMask.GetMask("Default", "AllyBuilding");
         EnsureBody();
     }
+
+    protected virtual bool Crowds => true;
 
     void EnsureBody()
     {
         if (Solid() != null) return;
         float feet = SortByBase.BaseOffset(GetComponent<Collider2D>());
         float scale = Mathf.Abs(transform.lossyScale.y);
-        var body = gameObject.AddComponent<CapsuleCollider2D>();
+        GameObject owner = gameObject;
+        if (Crowds)
+        {
+            owner = new GameObject("Body");
+            bool ally = gameObject.layer == LayerMask.NameToLayer("AllyHurt");
+            owner.layer = LayerMask.NameToLayer(ally ? "AllyBody" : "EnemyBody");
+            owner.transform.SetParent(transform, false);
+        }
+        var body = owner.AddComponent<CapsuleCollider2D>();
         body.size = new Vector2(BodyWidth, BodyHeight) / scale;
         body.offset = new Vector2(0f, (feet + BodyHeight * 0.5f) / scale);
         solid = body;
@@ -150,7 +161,7 @@ public abstract class CharacterBase : MonoBehaviour
     {
         if (solid != null && solid.enabled) return solid;
         solid = null;
-        foreach (Collider2D c in GetComponents<Collider2D>())
+        foreach (Collider2D c in GetComponentsInChildren<Collider2D>())
             if (!c.isTrigger && c.enabled) { solid = c; break; }
         return solid;
     }

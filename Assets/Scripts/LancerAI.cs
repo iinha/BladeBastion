@@ -6,7 +6,10 @@ public class LancerAI : CharacterBase
     public float attackCooldown = 1.2f;
     public float attackDuration = 0.4f;      
     public float minAttackDistance = 0.8f;   
-    public float aimTolerance = 0.15f;     
+    public float aimTolerance = 0.15f;
+    public float holdTolerance = 0.35f;
+    private bool inPosition;
+    private Transform aimedTarget;
     private float nextAttackTime = 0f;
     private float attackEndTime = 0f;
     private Collider2D bodyCollider;
@@ -35,6 +38,7 @@ public class LancerAI : CharacterBase
 
         if (targetCollider == null)
         {
+            inPosition = false;
             if (Walker != null && Walker.TryGetDestination(transform.position, out Vector2 point))
             {
                 animator.ResetTrigger("Attack");
@@ -57,13 +61,22 @@ public class LancerAI : CharacterBase
         float distance = Mathf.Clamp(toTarget.magnitude, minAttackDistance, interactRange);
         Vector2 error = (targetCenter - aim * distance) - myCenter;
 
-        if (error.magnitude > aimTolerance)
+        if (currentTarget != aimedTarget)
         {
+            inPosition = false;
+            aimedTarget = currentTarget;
+        }
+        float tolerance = inPosition ? holdTolerance : aimTolerance;
+
+        if (error.magnitude > tolerance)
+        {
+            inPosition = false;
             moveDirection = error;
             MoveAction();
         }
         else
         {
+            inPosition = true;
             InteractAction();
         }
     }
