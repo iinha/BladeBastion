@@ -242,6 +242,20 @@ public static class GuidePanelBuilder
         Note(s, 'C', 1330, 460, "Gỗ và vàng", "Dùng để thuê và xây", 0);
         Note(s, 'C', 1720, 460, "Đồng hồ", "Còn bao lâu\ntới đêm / sáng", 0);
         Note(s, 'R', 2080, 330, "Ngày đã trụ", null, 0);
+        ThreatBadge(s, 1170, 985);
+        Frame(s, 'C', 1100, 915, 140, 140);
+        Note(s, 'C', 1170, 760, "Phe ta bị đánh", "Icon chỉ hướng có giao tranh", 0);
+    }
+
+    // Giống ThreatPointer trong trận, nằm sát mép dưới nên mũi tên chỉ xuống.
+    static void ThreatBadge(Space s, float x, float y)
+    {
+        Image arrow = Picture("ThreatArrow", s.root, Ui + "Icons/Icon_08.png", new Vector2(60, 60));
+        Place(arrow.rectTransform, s, 'C', x, y + 62, new Vector2(0.5f, 0.5f));
+        arrow.rectTransform.localEulerAngles = new Vector3(0f, 0f, 90f);
+        Image badge = Picture("ThreatBadge", s.root, Ui + "Buttons/TinyRoundRedButton.png", new Vector2(110, 110));
+        Place(badge.rectTransform, s, 'C', x, y, new Vector2(0.5f, 0.5f));
+        Picture("Icon", badge.transform, Ui + "Icons/Icon_05.png", new Vector2(70, 70));
     }
 
     static void ControlNotes(Space s)

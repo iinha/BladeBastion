@@ -40,7 +40,7 @@ public class Tutorial : MonoBehaviour
         "Bấm nút kiếm để chém kẻ địch.",
         "Chạm Nhà chính, chọn rìu hoặc cuốc để thuê thợ. Thợ rìu đốn gỗ, thợ cuốc đào vàng.",
         "Đứng trên cỏ, bấm búa rồi chọn công trình để xây bằng gỗ và vàng.",
-        "Ban đêm, địch sẽ đột kích ta, hãy cẩn thận! Ta có thể phản công nhưng đừng để bị kẹt trong lãnh thổ của địch!",
+        "Ban đêm địch sẽ đột kích! Khi phe ta bị đánh ngoài màn hình, icon kiếm đỏ ở mép sẽ chỉ hướng. Đừng để bị kẹt trong lãnh thổ địch!",
         "Bấm nút tăng tốc để đến ban đêm nhanh hơn hoặc tiếp tục chờ đợi. Nhà chính sập là thua, trụ được càng nhiều ngày càng tốt!"
     };
 
@@ -166,7 +166,8 @@ public class Tutorial : MonoBehaviour
         PlayerPrefs.SetInt(DoneKey, 1);
         PlayerPrefs.Save();
         Hide();
-        if (guide != null) guide.OpenFirstTime();
+        // Tutorial chỉ chạy một lần, nên xong là luôn mở Guide, kể cả khi đã từng mở Guide bằng nút.
+        if (guide != null) guide.Open();
     }
 
     void Hide()
@@ -178,9 +179,16 @@ public class Tutorial : MonoBehaviour
     }
 
     [ContextMenu("Reset tutorial")]
-    void ResetTutorial()
+    void ResetTutorial() => ClearProgress();
+
+#if UNITY_EDITOR
+    [UnityEditor.MenuItem("Tools/Reset tutorial")]
+#endif
+    static void ClearProgress()
     {
         PlayerPrefs.DeleteKey(DoneKey);
         PlayerPrefs.DeleteKey("guide_seen");
+        PlayerPrefs.Save();
+        Debug.Log("Đã reset tutorial và Guide, lần chơi tới sẽ chạy lại từ đầu.");
     }
 }
