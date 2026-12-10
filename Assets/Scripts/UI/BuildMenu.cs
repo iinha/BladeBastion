@@ -38,6 +38,7 @@ public class BuildMenu : MonoBehaviour
     Step step;
     BuildOption chosen;
     Vector2Int corner;
+    public event Action Placed;
 
     void Start()
     {
@@ -174,6 +175,7 @@ public class BuildMenu : MonoBehaviour
         Destroy(dust, 0.8f);
         StartCoroutine(Reveal(look));
         SetStep(Step.Idle);
+        Placed?.Invoke();
     }
     IEnumerator Reveal(SpriteRenderer look)
     {
