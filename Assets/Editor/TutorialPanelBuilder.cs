@@ -13,7 +13,94 @@ public static class TutorialPanelBuilder
     const string UndoName = "Dựng bảng Hướng dẫn";
     static readonly Color Ink = new Color(0.24f, 0.18f, 0.16f);
 
+    // Nút gỗ giống màn Menu (xem MenuSceneBuilder.WoodButton).
+    const string WoodPath = Ui + "Wood Table/WoodTable.png";
+    const string GlowPath = "Assets/Art/UI/WoodTable_Glow.png";
+    const string ShadowLookPath = "Assets/Art/Fonts/Grenze_Gotisch/static/GrenzeGotisch-Bold Shadow.mat";
+    const float WoodScale = 3f;
+    static readonly Vector2 WoodSize = new Vector2(260, 104);
+    static readonly Color Gold = new Color(1f, 0.85f, 0.2f);
+    static readonly Color Cream = new Color32(0xFF, 0xF4, 0xE0, 0xFF);
+
     static TMP_FontAsset font;
+
+    [MenuItem("Tools/Đổi nút Hướng dẫn sang nút gỗ")]
+    static void RestyleButtons()
+    {
+        if (Application.isPlaying) return;
+        Tutorial tutorial = Object.FindAnyObjectByType<Tutorial>();
+        if (tutorial == null)
+        {
+            Debug.LogError("Không thấy component Tutorial trong scene.");
+            return;
+        }
+        var so = new SerializedObject(tutorial);
+        Undo.IncrementCurrentGroup();
+        Undo.SetCurrentGroupName("Đổi nút Hướng dẫn sang nút gỗ");
+        foreach (string field in new[] { "nextButton", "skipButton" })
+        {
+            var button = so.FindProperty(field).objectReferenceValue as Button;
+            if (button == null) Debug.LogError("Tutorial chưa gán " + field);
+            else WoodStyle(button);
+        }
+        EditorSceneManager.MarkSceneDirty(tutorial.gameObject.scene);
+        Debug.Log("Đã đổi nút Hướng dẫn sang nút gỗ. Bấm Ctrl+S để lưu scene.");
+    }
+
+    // Ảnh trên nút gốc thành viền sáng vàng, thêm con "Wood" làm mặt gỗ (vẽ sau viền, trước chữ).
+    static void WoodStyle(Button button)
+    {
+        var root = (RectTransform)button.transform;
+        Undo.RecordObject(root, "Wood");
+        root.sizeDelta = WoodSize;
+
+        Image halo = button.GetComponent<Image>();
+        Undo.RecordObject(halo, "Wood");
+        halo.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(GlowPath);
+        halo.type = Image.Type.Sliced;
+        halo.pixelsPerUnitMultiplier = WoodScale;
+        halo.color = Gold;
+        halo.raycastTarget = false;
+
+        Transform old = root.Find("Wood");
+        Image wood = old != null ? old.GetComponent<Image>() : null;
+        if (wood == null)
+        {
+            wood = Node("Wood", root, Vector2.zero, Vector2.zero).gameObject.AddComponent<Image>();
+            Undo.RegisterCreatedObjectUndo(wood.gameObject, "Wood");
+        }
+        else Undo.RecordObject(wood, "Wood");
+        wood.transform.SetAsFirstSibling();
+        wood.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(WoodPath);
+        wood.type = Image.Type.Sliced;
+        wood.pixelsPerUnitMultiplier = WoodScale;
+        wood.color = Color.white;
+        wood.raycastTarget = true;
+        Stretch(wood.rectTransform);
+
+        Undo.RecordObject(button, "Wood");
+        button.targetGraphic = wood;
+        ColorBlock colors = button.colors;
+        colors.disabledColor = new Color(0.6f, 0.6f, 0.6f, 1f);
+        button.colors = colors;
+
+        TMP_Text label = root.GetComponentInChildren<TMP_Text>(true);
+        if (label == null) return;
+        Undo.RecordObject(label, "Wood");
+        Undo.RecordObject(label.rectTransform, "Wood");
+        var look = AssetDatabase.LoadAssetAtPath<Material>(ShadowLookPath);
+        if (look != null) label.fontSharedMaterial = look;
+        label.color = Cream;
+        label.fontSize = 40;
+        Stretch(label.rectTransform);
+    }
+
+    static void Stretch(RectTransform rect)
+    {
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = rect.offsetMax = Vector2.zero;
+    }
 
     [MenuItem("Tools/Dựng bảng Hướng dẫn")]
     static void Build()
@@ -70,6 +157,8 @@ public static class TutorialPanelBuilder
         Label("Text", next.transform, "Tiếp", 36, new Vector2(0, 8), new Vector2(200, 64));
         Button skip = MakeButton(Picture("SkipButton", paper.transform, "Buttons/BigRedButton_Regular.png", new Vector2(420, -62), new Vector2(240, 112), true));
         Label("Text", skip.transform, "Bỏ qua", 36, new Vector2(0, 8), new Vector2(200, 64));
+        WoodStyle(next);
+        WoodStyle(skip);
 
         RectTransform frame = Frame(canvas);
         Undo.RegisterCreatedObjectUndo(frame.gameObject, UndoName);
