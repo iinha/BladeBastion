@@ -25,6 +25,8 @@ public class BuildMenu : MonoBehaviour
     [SerializeField] GameObject panel;
     [SerializeField] Button confirmButton;
     [SerializeField] Button cancelButton;
+    [SerializeField] float buttonSpread = 72f;
+    [SerializeField] float buttonDrop = 80f;
 
     [Header("Trong thế giới")]
     [SerializeField] SpriteRenderer area; 
@@ -157,6 +159,25 @@ public class BuildMenu : MonoBehaviour
         area.color = fits ? good : bad;
         ghost.transform.position = BuildingPosition();
         confirmButton.SetUsable(fits && CanAfford(chosen));
+        PlaceButtonsBelow();
+    }
+
+    // Hai nút Hủy/Xác nhận nằm ngay dưới vùng xây, Hủy bên trái, Xác nhận bên phải.
+    void PlaceButtonsBelow()
+    {
+        if (Camera.main == null) return;
+        Vector3 bottom = Center() + Vector3.down * (chosen.size.y * 0.5f);
+        Vector2 screen = Camera.main.WorldToScreenPoint(bottom);
+        float scale = cancelButton.transform.lossyScale.x;
+        PutCenter(cancelButton, screen + new Vector2(-buttonSpread, -buttonDrop) * scale);
+        PutCenter(confirmButton, screen + new Vector2(buttonSpread, -buttonDrop) * scale);
+    }
+
+    static void PutCenter(Button button, Vector2 screen)
+    {
+        var rect = (RectTransform)button.transform;
+        Vector2 pivotShift = (rect.pivot - Vector2.one * 0.5f) * rect.rect.size * rect.lossyScale.x;
+        rect.position = screen + pivotShift;
     }
 
     void Place()
