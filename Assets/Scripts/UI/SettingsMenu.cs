@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 public class SettingsMenu : MonoBehaviour
@@ -34,6 +35,15 @@ public class SettingsMenu : MonoBehaviour
         Setup(sfxSlider, sfxIcon, audio.sfxVolume, audio.SetSfxVolume);
         musicIcon.onClick.AddListener(() => Mute(musicSlider, ref musicBefore));
         sfxIcon.onClick.AddListener(() => Mute(sfxSlider, ref sfxBefore));
+        PreviewOnRelease(sfxSlider, "tap");
+    }
+
+    static void PreviewOnRelease(Slider slider, string key)
+    {
+        EventTrigger trigger = slider.gameObject.AddComponent<EventTrigger>();
+        var up = new EventTrigger.Entry { eventID = EventTriggerType.PointerUp };
+        up.callback.AddListener(_ => AudioManager.Instance.PlaySound(key));
+        trigger.triggers.Add(up);
     }
 
     void Setup(Slider slider, Button icon, float value, UnityAction<float> apply)

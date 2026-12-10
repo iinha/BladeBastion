@@ -95,9 +95,10 @@ Nút UI dùng extension `button.AddTapSound()` trong `UiTools.cs`. `hit` chỉ k
 | `slash` | `PlayerController.Attack` (và đòn đánh của `LancerAI`) |
 | `tree_hit` / `gold_mine` | `PawnAI` — lúc lính thợ chặt cây / đào vàng mỗi nhát |
 | `summon` | Khi thuê lính thành công (`TryHire` của building) |
-| `tap` | Các nút UI: thêm vào listener trong `BuildMenu`, `HirePanel`, `Hud`, `GameResult` |
+| `tap` | Các nút UI (`button.AddTapSound()`): `BuildMenu`, `HirePanel`, `Hud`, `GameResult`, `MainMenu`, `SettingsMenu`, `Tutorial` (Next/Skip). Slider SFX trong `SettingsMenu` phát `tap` khi thả tay để nghe thử âm lượng |
 | `step` | Animation Event của animation chạy (xem bên dưới) |
 | BGM `war` / `inn` | `DayNight.NightChanged`: đêm → `war`, ngày → `inn` |
+| BGM `inn` ở menu | `MainMenu.Start`. Vào game `DayNight` gọi lại `inn` nên nhạc chạy liền mạch, không phát lại từ đầu |
 
 Ví dụ đổi nhạc theo ngày/đêm (đặt trong script nào đó có tham chiếu `DayNight`):
 

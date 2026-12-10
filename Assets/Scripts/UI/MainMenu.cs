@@ -15,6 +15,7 @@ public class MainMenu : MonoBehaviour
     void Start()
     {
         Time.timeScale = 1f;
+        AudioManager.Instance.ChangeBgm("inn");
         int best = GameResult.BestDay;
         recordText.text = best > 0 ? $"Kỷ lục: {best} ngày" : "";
         continueButton.SetUsable(false);

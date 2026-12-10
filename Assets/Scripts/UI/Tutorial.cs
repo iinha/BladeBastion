@@ -58,6 +58,8 @@ public class Tutorial : MonoBehaviour
         }
         nextButton.onClick.AddListener(Next);
         skipButton.onClick.AddListener(Finish);
+        nextButton.AddTapSound();
+        skipButton.AddTapSound();
         buildMenu.Placed += HandlePlaced;
         if (monastery != null) monasteryLook = monastery.GetComponentInChildren<SpriteRenderer>();
         Show(0);
