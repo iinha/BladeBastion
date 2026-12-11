@@ -1,8 +1,9 @@
 # ⚔ Blade&Bastion
 
-![Platform](https://img.shields.io/badge/Platform-Android-3DDC84?logo=android&logoColor=white)
-![Engine](https://img.shields.io/badge/Engine-Unity%206-000000?logo=unity&logoColor=white)
-[![Download](https://img.shields.io/badge/Download-Android-3DDC84?logo=android&logoColor=white)](https://drive.google.com/file/d/1eT5A2j1l9L0aWp-2x8WXBtwwsqV0e6_K/view?usp=sharing)
+![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20Web-9B6253?style=for-the-badge&labelColor=161C2E)
+![Engine](https://img.shields.io/badge/Engine-Unity%206-41919D?style=for-the-badge&logo=unity&logoColor=white&labelColor=161C2E)
+[![Chơi trên itch.io](https://img.shields.io/badge/Ch%C6%A1i%20tr%C3%AAn-itch.io-F65555?style=for-the-badge&logo=itchdotio&logoColor=white&labelColor=161C2E)](https://aiinha.itch.io/blade-bastion)
+[![Tải về Android](https://img.shields.io/badge/T%E1%BA%A3i%20v%E1%BB%81-Android-D39C66?style=for-the-badge&logo=android&logoColor=white&labelColor=161C2E)](https://drive.google.com/file/d/1eT5A2j1l9L0aWp-2x8WXBtwwsqV0e6_K/view?usp=sharing)
 
 **Blade&Bastion** là game giải trí thể loại chiến thuật sinh tồn 2D trên Android. Người chơi vào vai một hiệp sĩ, quản lý tài nguyên, xây dựng căn cứ và chỉ huy binh lính để bảo vệ Nhà chính trước những đợt quân địch kéo tới mỗi đêm. Game giúp người chơi thư giãn và rèn luyện tư duy chiến thuật. Mục tiêu là sống sót qua càng nhiều ngày càng tốt.
 
@@ -95,15 +96,10 @@ Dùng gỗ và vàng để đặt công trình lên lưới xây dựng. Mỗi c
 2. Mở file vừa tải. Nếu máy hỏi, cho phép **Cài ứng dụng không rõ nguồn gốc**.
 3. Nhấn **Cài đặt** rồi mở game.
 
-### Mở project trong Unity
+### Chơi trên web itch.io
 
-1. Clone repository:
-   ```bash
-   git clone https://github.com/iinha/BladeBastion.git
-   ```
-2. Mở Unity Hub, chọn **Add project from disk** và trỏ tới thư mục `BladeBastion` (dùng Unity **6000.0.75f1**).
-3. Mở scene `Assets/Scenes/Menu.unity` và nhấn **Play**.
-4. Để build cho Android: vào **File > Build Profiles**, chọn **Android**, nhấn **Switch Platform** rồi **Build** (cần cài module Android Build Support).
+1. Vào link [này](https://aiinha.itch.io/blade-bastion).
+2. Nhấn **Run game** rồi đợi một lát để bắt đầu chơi game.
 
 ## 🎨 Ghi nguồn
 
