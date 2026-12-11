@@ -6,6 +6,8 @@
 
 **Blade&Bastion** là game giải trí thể loại chiến thuật sinh tồn 2D trên Android. Người chơi vào vai một hiệp sĩ, quản lý tài nguyên, xây dựng căn cứ và chỉ huy binh lính để bảo vệ Nhà chính trước những đợt quân địch kéo tới mỗi đêm. Game giúp người chơi thư giãn và rèn luyện tư duy chiến thuật. Mục tiêu là sống sót qua càng nhiều ngày càng tốt.
 
+**📲 [Tải APK cho Android](https://drive.google.com/file/d/1eT5A2j1l9L0aWp-2x8WXBtwwsqV0e6_K/view?usp=sharing)**
+
 ---
 
 <p align="center">
@@ -86,6 +88,14 @@ Dùng gỗ và vàng để đặt công trình lên lưới xây dựng. Mỗi c
 - Tilemap 2D, Cinemachine
 
 ## 📥 Cài đặt
+
+### Chơi trên điện thoại
+
+1. Tải file APK tại [đây](https://drive.google.com/file/d/1eT5A2j1l9L0aWp-2x8WXBtwwsqV0e6_K/view?usp=sharing).
+2. Mở file vừa tải. Nếu máy hỏi, cho phép **Cài ứng dụng không rõ nguồn gốc**.
+3. Nhấn **Cài đặt** rồi mở game.
+
+### Mở project trong Unity
 
 1. Clone repository:
    ```bash
