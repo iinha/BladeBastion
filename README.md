@@ -9,17 +9,17 @@
 ---
 
 <p align="center">
-  <img src="Docs/gameplay.webp" width="800" alt="Ảnh gameplay Blade&Bastion">
+  <img src="docs/gameplay.webp" width="800" alt="Ảnh gameplay Blade&Bastion">
 </p>
 
 ## 🔁 Vòng lặp game
 
 ```
 ┌──────────────────────┐      ┌──────────────────────────┐
-│  ☀ NGÀY  (3 phút)    │ ───► │  🌙 ĐÊM  (1,5 phút)      │
+│  ☀ NGÀY  (3 phút)    │ ───► |  🌙 ĐÊM  (1,5 phút)     │
 │  Khai thác gỗ, vàng  │      │  Quân địch tấn công      │
 │  Xây công trình      │      │  Phòng thủ Nhà chính     │
-│  Thuê binh lính      │      │  Đột kích trại địch      │
+│  Thuê binh lính      │      │                          │
 └──────────────────────┘      └──────────────────────────┘
            ▲                                │
            └──────── Ngày mới, địch mạnh hơn ◄┘
@@ -39,7 +39,7 @@ Dùng gỗ và vàng để đặt công trình lên lưới xây dựng. Mỗi c
 | Barracks | Kỵ thương | Cận chiến, chặn quân địch ở tuyến đầu |
 | Tower | Cung thủ | Tấn công tầm xa, hỗ trợ phòng thủ |
 
-- Mỗi công trình giới hạn số lính còn sống cùng lúc (Tower tối đa 3 cung thủ).
+- Mỗi công trình giới hạn số lính còn sống cùng lúc.
 - Chạm vào công trình để mở bảng thuê lính.
 
 ## 🌲 Tài nguyên
@@ -50,17 +50,15 @@ Dùng gỗ và vàng để đặt công trình lên lưới xây dựng. Mỗi c
 
 ## 👹 Quân địch & trại địch
 
-Bên kia sông là vùng đất của địch, bị mây che vào ban ngày và lộ ra khi đêm xuống.
-
 - Các trại địch sinh quân không giới hạn. Ban ngày quân địch canh trại, ban đêm phần lớn hành quân theo các tuyến đường về căn cứ.
-- Quân địch mạnh dần theo số ngày, và tỉ lệ cung thủ địch cũng tăng.
+- Quân địch mạnh dần theo số ngày, và số lượng địch cũng tăng.
 - Tuyến đường thứ 2 mở từ đêm 3, tuyến thứ 3 mở từ đêm 5.
 - Phá công trình trong trại địch để nhận gỗ và vàng. Trại sẽ được dựng lại sau một thời gian.
 
 ## 🏆 Thắng thua
 
 1. Hiệp sĩ gục ngã sẽ hồi sinh sau vài giây.
-2. Còi báo động vang lên và nút Nhà chính rung ở góc trái khi Nhà chính bị tấn công, tắt sau 2 giây yên.
+2. Còi báo động vang lên và nút Nhà chính rung ở góc trái khi Nhà chính bị tấn công, tắt sau 2 giây yên bình.
 3. Nhà chính bị phá hủy là thua cuộc.
 4. Màn hình kết quả hiển thị số ngày đã sống sót và kỷ lục cao nhất.
 
@@ -75,7 +73,6 @@ Bên kia sông là vùng đất của địch, bị mây che vào ban ngày và 
 
 ## ⚙ Tính năng khác
 
-- Menu chính kèm màn hình tải.
 - Bảng Cài đặt chỉnh âm lượng nhạc nền và hiệu ứng, tự lưu cho lần chơi sau.
 - Hướng dẫn 4 trang minh họa, mở được từ menu chính và trong trận.
 - Nút Chơi lại và Về menu ngay trong bảng Cài đặt.
@@ -104,7 +101,3 @@ Bên kia sông là vùng đất của địch, bị mây che vào ban ngày và 
 - **Font:** Grenze Gotisch, Texturina – Google Fonts
 - **Nhạc nền:** The Old Tower Inn, war theme ver 2 – [OpenGameArt](https://opengameart.org)
 - **Âm thanh:** e_retro_lose3 và hiệu ứng âm thanh (SFX) – [OpenGameArt](https://opengameart.org)
-
-## 👥 Tác giả
-
-Nguyễn Võ Ái Nhã
