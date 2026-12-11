@@ -3,7 +3,7 @@
 ![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20Web-9B6253?style=for-the-badge&labelColor=161C2E)
 ![Engine](https://img.shields.io/badge/Engine-Unity%206-41919D?style=for-the-badge&logo=unity&logoColor=white&labelColor=161C2E)
 [![Chơi trên itch.io](https://img.shields.io/badge/Ch%C6%A1i%20tr%C3%AAn-itch.io-F65555?style=for-the-badge&logo=itchdotio&logoColor=white&labelColor=161C2E)](https://aiinha.itch.io/blade-bastion)
-[![Tải về Android](https://img.shields.io/badge/T%E1%BA%A3i%20v%E1%BB%81-Android-D39C66?style=for-the-badge&logo=android&logoColor=white&labelColor=161C2E)](https://drive.google.com/file/d/1eT5A2j1l9L0aWp-2x8WXBtwwsqV0e6_K/view?usp=sharing)
+[![Tải về Android](https://img.shields.io/badge/T%E1%BA%A3i%20v%E1%BB%81-Android-80AC5E?style=for-the-badge&logo=android&logoColor=white&labelColor=161C2E)](https://drive.google.com/file/d/1eT5A2j1l9L0aWp-2x8WXBtwwsqV0e6_K/view?usp=sharing)
 
 **Blade&Bastion** là game giải trí thể loại chiến thuật sinh tồn 2D trên Android. Người chơi vào vai một hiệp sĩ, quản lý tài nguyên, xây dựng căn cứ và chỉ huy binh lính để bảo vệ Nhà chính trước những đợt quân địch kéo tới mỗi đêm. Game giúp người chơi thư giãn và rèn luyện tư duy chiến thuật. Mục tiêu là sống sót qua càng nhiều ngày càng tốt.
 
@@ -106,4 +106,4 @@ Dùng gỗ và vàng để đặt công trình lên lưới xây dựng. Mỗi c
 - **Đồ họa:** [Tiny Swords](https://pixelfrog-assets.itch.io/tiny-swords) – Pixel Frog
 - **Font:** Grenze Gotisch, Texturina – Google Fonts
 - **Nhạc nền:** The Old Tower Inn, war theme ver 2 – [OpenGameArt](https://opengameart.org)
-- **Âm thanh:** e_retro_lose3 và hiệu ứng âm thanh (SFX) – [OpenGameArt](https://opengameart.org)
+- **Âm thanh:** e_retro_lose3 và hiệu ứng âm thanh (SFX) – [Kenney](https://kenney.nl/assets)
