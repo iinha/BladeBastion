@@ -12,7 +12,6 @@ public class EnemyCamp : MonoBehaviour
     public bool rebuilds = true;
     [Min(1f)] public float growInterval = 180f;
     public float growRadius = 5f;
-    // Lính gác chỉ đánh mục tiêu trong vòng này quanh tâm trại; cây/vàng mọc cách tâm >= fromCamp (9).
     public float territory = 6.5f;
     [SerializeField] LayerMask unitLayers;
 
@@ -36,7 +35,7 @@ public class EnemyCamp : MonoBehaviour
 
     void Reset()
     {
-        unitLayers = LayerMask.GetMask("AllyHurt", "EnemyHurt");
+        unitLayers = Layers.Units;
     }
 
     void Awake()
@@ -82,7 +81,7 @@ public class EnemyCamp : MonoBehaviour
 
             Vector2 middle = corner + (Vector2)cells * 0.5f;
             if (Physics2D.OverlapBox(middle, cells, 0f, unitLayers) != null) continue;
-            if (OnScreen(middle)) continue;
+            if (Extensions.NearScreen(middle)) continue;
 
             CampBuilding clone = Instantiate(template, middle - offset, Quaternion.identity, transform);
             clone.name = template.name;
@@ -125,13 +124,5 @@ public class EnemyCamp : MonoBehaviour
             if (area.Contains(new Vector3(point.x, point.y, area.center.z))) return true;
         }
         return false;
-    }
-
-    static bool OnScreen(Vector2 position)
-    {
-        Camera cam = Camera.main;
-        if (cam == null) return false;
-        Vector3 view = cam.WorldToViewportPoint(position);
-        return view.x > -0.1f && view.x < 1.1f && view.y > -0.1f && view.y < 1.25f;
     }
 }

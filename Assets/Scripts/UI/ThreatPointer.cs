@@ -1,11 +1,10 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// Icon kiếm ở mép màn hình, chỉ về lính địch gần nhất đang giao tranh ngoài màn hình.
 public class ThreatPointer : MonoBehaviour
 {
     const float ScanInterval = 0.25f;
-    const float Margin = 70f;      // đơn vị canvas, khoảng cách từ mép màn hình
+    const float Margin = 70f;
     const float Size = 80f;
 
     Transform player;
@@ -28,7 +27,7 @@ public class ThreatPointer : MonoBehaviour
             pivot.SetParent(rect, false);
             Image arrowImage = AddImage("Arrow", pivot, arrow, Size * 0.55f);
             arrowImage.rectTransform.anchoredPosition = new Vector2(Size * 0.62f, 0f);
-            arrowImage.rectTransform.localScale = new Vector3(-1f, 1f, 1f); // ảnh gốc chỉ sang trái
+            arrowImage.rectTransform.localScale = new Vector3(-1f, 1f, 1f);
             go.AddComponent<ThreatPointer>().arrowPivot = pivot;
         }
         else go.AddComponent<ThreatPointer>();

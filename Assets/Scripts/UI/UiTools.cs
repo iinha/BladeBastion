@@ -14,6 +14,6 @@ public static class UiTools
 
     public static void AddTapSound(this Button button)
     {
-        if (button != null) button.onClick.AddListener(() => AudioManager.Instance.PlaySound("tap"));
+        if (button != null) button.onClick.AddListener(() => AudioManager.Instance.PlaySound(SoundKeys.Tap));
     }
 }

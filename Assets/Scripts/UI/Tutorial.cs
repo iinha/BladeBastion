@@ -166,7 +166,6 @@ public class Tutorial : MonoBehaviour
         PlayerPrefs.SetInt(DoneKey, 1);
         PlayerPrefs.Save();
         Hide();
-        // Tutorial chỉ chạy một lần, nên xong là luôn mở Guide, kể cả khi đã từng mở Guide bằng nút.
         if (guide != null) guide.Open();
     }
 

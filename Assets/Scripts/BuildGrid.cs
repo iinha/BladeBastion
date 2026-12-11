@@ -2,8 +2,6 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
-// Trả lời câu hỏi: "Building này đặt ở đây được không?"
-// Menu "Tools/Dựng Map_Main" tự gắn script này vào MapGrid và điền dữ liệu.
 public class BuildGrid : MonoBehaviour
 {
     public static BuildGrid Instance { get; private set; }
@@ -26,7 +24,7 @@ public class BuildGrid : MonoBehaviour
         Instance = this;
         lands = new[] { FindTilemap("Grass_L1"), FindTilemap("Grass_L2"), FindTilemap("Grass_L3") };
         decor = new[] { FindTilemap("AutoDecor"), FindTilemap("Decor") };
-        Transform rockParent = transform.Find("Rocks"); // đá cạn là sprite, không phải tile
+        Transform rockParent = transform.Find("Rocks");
         if (rockParent != null) rocks = rockParent.GetComponentsInChildren<SpriteRenderer>(true);
     }
 
@@ -54,7 +52,6 @@ public class BuildGrid : MonoBehaviour
         }
     }
 
-    // corner: ô góc dưới-trái của building. size: building chiếm mấy ô ngang, mấy ô dọc.
     public bool CanBuild(Vector2Int corner, Vector2Int size)
     {
         for (int x = 0; x < size.x; x++)
@@ -98,7 +95,6 @@ public class BuildGrid : MonoBehaviour
         return false;
     }
 
-    // Gọi khi xây xong một building, để building sau không đè lên.
     public void AddObstacle(SpriteRenderer building)
     {
         obstacles.RemoveAll(o => o == null);
@@ -114,7 +110,6 @@ public class BuildGrid : MonoBehaviour
         return false;
     }
 
-    // Phần chạm đất của vật: có collider thì lấy collider, không có thì lấy nửa dưới của hình.
     static Rect Footprint(SpriteRenderer obstacle)
     {
         Collider2D body = obstacle.GetComponent<Collider2D>();
@@ -127,7 +122,6 @@ public class BuildGrid : MonoBehaviour
         return new Rect(bounds.min.x, bounds.min.y, bounds.size.x, bounds.size.y * heightRatio);
     }
 
-    // Chọn MapGrid trong Hierarchy và bật Gizmos: xanh = xây được (building 1x1), đỏ = cỏ nhưng đang vướng vật.
     void OnDrawGizmosSelected()
     {
         if (zones == null) return;

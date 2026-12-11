@@ -20,7 +20,7 @@ public class CampBuilding : MonoBehaviour
 
     void Reset()
     {
-        unitLayers = LayerMask.GetMask("AllyHurt", "EnemyHurt");
+        unitLayers = Layers.Units;
     }
 
     void Awake()
@@ -28,8 +28,7 @@ public class CampBuilding : MonoBehaviour
         health = GetComponent<HealthSystem>();
         look = GetComponent<SpriteRenderer>();
         body = GetComponent<Collider2D>();
-        // Nhà trại nằm ở layer EnemyHurt, vốn không va với thân lính. Thêm vào để lính hai phe không đi xuyên nhà.
-        if (body != null) body.includeLayers |= LayerMask.GetMask("AllyBody", "EnemyBody");
+        if (body != null) body.includeLayers |= Layers.Bodies;
         health.destroyOnDeath = false;
         health.OnDied += HandleDied;
     }

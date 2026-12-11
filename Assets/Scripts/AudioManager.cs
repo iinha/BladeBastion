@@ -41,7 +41,7 @@ public class AudioManager : MonoBehaviour
     [Range(0f, 1f)] public float sfxVolume = 1f;
 
     [Header("Nhạc nền")]
-    public string startBgm = "inn";
+    public string startBgm = SoundKeys.BgmDay;
     public float bgmFadeTime = 1f;
     public List<Sound> bgms = new List<Sound>();
 
@@ -57,7 +57,6 @@ public class AudioManager : MonoBehaviour
     Sound currentBgm;
     Coroutine fadeRoutine;
 
-    public string CurrentBgmKey => currentBgm?.key;
     public bool IsNight { get; private set; }
 
     public void SetNight(bool night) => IsNight = night;

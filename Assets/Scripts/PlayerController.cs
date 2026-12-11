@@ -1,7 +1,5 @@
 using System.Collections;
 using UnityEngine;
-using UnityEngine.TextCore;
-using UnityEngine.UIElements;
 
 [RequireComponent(typeof(HealthSystem))]
 public class PlayerController : MonoBehaviour
@@ -27,63 +25,72 @@ public class PlayerController : MonoBehaviour
     private Vector2 direction;
     private float nextAttackTime = 0f;
     private float respawnTime = 0f;
+
+    public float CooldownLeft => Mathf.Clamp01((nextAttackTime - Time.time) / attackCooldown);
+    public float RespawnLeft => health.IsDead
+        ? Mathf.Clamp01((respawnTime - Time.time) / Mathf.Max(respawnDelay, 0.01f))
+        : 0f;
+    public int RespawnSeconds => health.IsDead
+        ? Mathf.CeilToInt(Mathf.Max(0f, respawnTime - Time.time))
+        : 0;
+
     void Awake()
     {
-        animator=GetComponent<Animator>();
-        spriteRenderer=GetComponent<SpriteRenderer>();
-        rb=GetComponent<Rigidbody2D>();
+        animator = GetComponent<Animator>();
+        spriteRenderer = GetComponent<SpriteRenderer>();
+        rb = GetComponent<Rigidbody2D>();
         bodyCollider = GetComponent<Collider2D>();
         health = GetComponent<HealthSystem>();
-        attackCollider.enabled=false;
+        attackCollider.enabled = false;
     }
+
     void OnEnable() => health.OnDied += HandleDeath;
     void OnDisable() => health.OnDied -= HandleDeath;
+
     void Update()
     {
         if (health.IsDead) return;
         Move();
         Attack();
     }
+
     void FixedUpdate()
     {
         rb.linearVelocity = direction * moveSpeed;
     }
+
     void Move()
     {
         Vector2 input = new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"));
         if (input == Vector2.zero && joystick != null) input = joystick.Value;
 
         direction = input.normalized;
-        if (direction.x != 0) Face(direction.x);
+        transform.FaceX(direction.x, 0f);
         animator.SetFloat("Speed", direction.magnitude);
+    }
 
-    }
-    void Face (float dx)
-    {
-        Vector3 scale = transform.localScale;
-        scale.x = Mathf.Abs(scale.x)*Mathf.Sign(dx);
-        transform.localScale = scale;
-    }
-    public float CooldownLeft => Mathf.Clamp01((nextAttackTime-Time.time)/attackCooldown);
     void Attack()
     {
         if (Input.GetKeyDown(KeyCode.E)) TryAttack();
     }
+
     public void TryAttack()
     {
-        if (health.IsDead||Time.time <nextAttackTime) return;
+        if (health.IsDead || Time.time < nextAttackTime) return;
         nextAttackTime = Time.time + attackCooldown;
         animator.SetTrigger("Attack");
-        AudioManager.Instance.PlaySound("slash");
+        AudioManager.Instance.PlaySound(SoundKeys.Slash);
         StartCoroutine(SwingRoutine());
     }
+
     IEnumerator SwingRoutine()
     {
         yield return new WaitForSeconds(hitStart);
-        attackCollider.enabled=true;
-        yield return new WaitForSeconds (hitEnd - hitStart);
+        attackCollider.enabled = true;
+        yield return new WaitForSeconds(hitEnd - hitStart);
         attackCollider.enabled = false;
     }
+
     void HandleDeath()
     {
         StopAllCoroutines();
@@ -98,24 +105,19 @@ public class PlayerController : MonoBehaviour
         respawnTime = Time.time + respawnDelay;
         StartCoroutine(RespawnRoutine());
     }
-    // Cho UI đọc, giống CooldownLeft: 1 lúc vừa chết, về 0 lúc hồi sinh. Còn sống thì 0.
-    public float RespawnLeft => health.IsDead
-        ? Mathf.Clamp01((respawnTime - Time.time) / Mathf.Max(respawnDelay, 0.01f))
-        : 0f;
-    public int RespawnSeconds => health.IsDead
-        ? Mathf.CeilToInt(Mathf.Max(0f, respawnTime - Time.time))
-        : 0;
+
     IEnumerator RespawnRoutine()
     {
         yield return new WaitForSeconds(respawnDelay);
 
-        TownHall home = FindNearestTownHall();
-        if (home==null) yield break;
+        TownHall home = TownHall.Nearest(transform.position);
+        if (home == null) yield break;
         transform.position = home.spawnPoint.position;
         SetVisible(true);
         health.ResetHealth();
         StartCoroutine(BlinkRoutine());
     }
+
     IEnumerator BlinkRoutine()
     {
         const float length = 1.5f, step = 0.1f;
@@ -129,24 +131,10 @@ public class PlayerController : MonoBehaviour
         color.a = 1f;
         spriteRenderer.color = color;
     }
+
     void SetVisible(bool visible)
     {
         spriteRenderer.enabled = visible;
         bodyCollider.enabled = visible;
-    }
-    TownHall FindNearestTownHall()
-    {
-        TownHall nearest = null;
-        float minSqrDist = Mathf.Infinity;
-        foreach (TownHall hall in TownHall.ActiveTownHalls)
-        {
-            float sqrDist = (hall.transform.position - transform.position).sqrMagnitude;
-            if (sqrDist < minSqrDist)
-            {
-                minSqrDist = sqrDist;
-                nearest = hall;
-            }
-        }
-        return nearest;
     }
 }

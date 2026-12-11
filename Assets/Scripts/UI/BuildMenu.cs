@@ -7,7 +7,7 @@ using UnityEngine.UI;
 public class BuildOption
 {
     public GameObject prefab;
-    public Vector2Int size = new Vector2Int(2, 2); 
+    public Vector2Int size = new Vector2Int(2, 2);
     public int woodCost;
     public int goldCost;
     public Button button;
@@ -29,8 +29,8 @@ public class BuildMenu : MonoBehaviour
     [SerializeField] float buttonDrop = 80f;
 
     [Header("Trong thế giới")]
-    [SerializeField] SpriteRenderer area; 
-    [SerializeField] SpriteRenderer ghost; 
+    [SerializeField] SpriteRenderer area;
+    [SerializeField] SpriteRenderer ghost;
     [SerializeField] GameObject dustPrefab;
     [SerializeField] float hiddenTime = 0.3f;
 
@@ -86,7 +86,7 @@ public class BuildMenu : MonoBehaviour
 
         bool onGrass = !player.IsDead
             && BuildGrid.Instance.CanBuild(FeetCell(), Vector2Int.one);
-        hammerButton.SetUsable(onGrass); 
+        hammerButton.SetUsable(onGrass);
         if (!onGrass && step == Step.Choosing) SetStep(Step.Idle);
 
         if (step == Step.Choosing)
@@ -97,7 +97,6 @@ public class BuildMenu : MonoBehaviour
             }
     }
 
-    // Thiếu ô nào trong Inspector thì báo rõ tên ô, tắt menu xây thay vì để lỗi giữa chừng.
     bool HasAllReferences()
     {
         var missing = new System.Collections.Generic.List<string>();
@@ -154,7 +153,7 @@ public class BuildMenu : MonoBehaviour
     void MovePreview()
     {
         corner = CornerBesidePlayer(chosen.size);
-        bool fits = BuildGrid.Instance.CanBuild(corner, chosen.size);
+        bool fits = BuildGrid.Instance.CanBuild(corner, chosen.size) && !HasUnits(corner, chosen.size);
         area.transform.position = Center();
         area.color = fits ? good : bad;
         ghost.transform.position = BuildingPosition();
@@ -162,7 +161,6 @@ public class BuildMenu : MonoBehaviour
         PlaceButtonsBelow();
     }
 
-    // Hai nút Hủy/Xác nhận nằm ngay dưới vùng xây, Hủy bên trái, Xác nhận bên phải.
     void PlaceButtonsBelow()
     {
         if (Camera.main == null) return;
@@ -182,7 +180,7 @@ public class BuildMenu : MonoBehaviour
 
     void Place()
     {
-        if (!BuildGrid.Instance.CanBuild(corner, chosen.size)) return;
+        if (!BuildGrid.Instance.CanBuild(corner, chosen.size) || HasUnits(corner, chosen.size)) return;
         var wallet = ResourceManager.Instance;
         if (!wallet.SpendResources(chosen.woodCost, chosen.goldCost)) return;
 
@@ -203,6 +201,15 @@ public class BuildMenu : MonoBehaviour
         look.enabled = false;
         yield return new WaitForSeconds(hiddenTime);
         if (look != null) look.enabled = true;
+    }
+
+    bool HasUnits(Vector2Int at, Vector2Int size)
+    {
+        Vector2 center = at + (Vector2)size * 0.5f;
+        Vector2 area = (Vector2)size - Vector2.one * 0.1f;
+        foreach (Collider2D hit in Physics2D.OverlapBoxAll(center, area, 0f, Layers.Units | Layers.Bodies))
+            if (!hit.transform.IsChildOf(player.transform)) return true;
+        return false;
     }
 
     bool CanAfford(BuildOption option)

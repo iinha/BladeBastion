@@ -1,6 +1,5 @@
 using UnityEngine;
 
-// Lóe đỏ ngắn khi bị Player đánh trúng. Tự gắn vào mục tiêu lần đầu bị đánh.
 public class HitFlash : MonoBehaviour
 {
     const float Length = 0.1f;

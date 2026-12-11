@@ -27,7 +27,7 @@ public class ResourceSpawner : MonoBehaviour
 
     void Reset()
     {
-        unitLayers = LayerMask.GetMask("AllyHurt", "EnemyHurt");
+        unitLayers = Layers.Units;
     }
 
     void Start()
@@ -122,15 +122,7 @@ public class ResourceSpawner : MonoBehaviour
         foreach (WorkPoint point in WorkPoint.AllWorkPoints)
             if (Vector2.Distance(center, point.transform.position) < betweenResources) return false;
         if (Physics2D.OverlapCircle(center, fromUnits, unitLayers) != null) return false;
-        return !OnScreen(center);
-    }
-
-    static bool OnScreen(Vector2 position)
-    {
-        Camera cam = Camera.main;
-        if (cam == null) return false;
-        Vector3 view = cam.WorldToViewportPoint(position);
-        return view.x > -0.1f && view.x < 1.1f && view.y > -0.1f && view.y < 1.25f;
+        return !Extensions.NearScreen(center);
     }
 
     static Vector2 Center(Vector2Int cell) => new Vector2(cell.x + 0.5f, cell.y + 0.5f);

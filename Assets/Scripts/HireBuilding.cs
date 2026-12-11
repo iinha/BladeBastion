@@ -3,31 +3,40 @@ using System;
 using System.Collections.Generic;
 using Random = UnityEngine.Random;
 
-[RequireComponent (typeof(Collider2D))]
+[RequireComponent(typeof(Collider2D))]
 public class HireBuilding : MonoBehaviour
 {
-    public static readonly List <HireBuilding> All = new List<HireBuilding>();
+    public static readonly List<HireBuilding> All = new List<HireBuilding>();
+
     [Header("Hiển thị")]
-    public string unitName ="Pawn";
+    public string unitName = "Pawn";
     public Sprite icon;
 
-    [Header ("Thuê")]
+    [Header("Thuê")]
     [SerializeField] HealthSystem unitPrefab;
     [SerializeField] Transform spawnPoint;
     [Min(0)] public int woodCost = 50;
     [Min(0)] public int goldCost = 0;
     [Min(0)] public int unitsPerHire = 1;
-    [Header("Giới hạn")]
-    [Min(1)] public int maxAlive =6;
-    [SerializeField] List <HealthSystem> startingUnits = new List<HealthSystem>();
 
-    public event Action Changed;
-    public int Alive { get; private set;}
-    public bool HasRoom => Alive + unitsPerHire <= maxAlive;
-    public bool HiresPawns {get; private set;}
+    [Header("Giới hạn")]
+    [Min(1)] public int maxAlive = 6;
+    [SerializeField] List<HealthSystem> startingUnits = new List<HealthSystem>();
+
+    const float StandRadius = 0.35f;
+    static readonly Vector2[] Around = { Vector2.up, Vector2.down, Vector2.left, Vector2.right };
+    static readonly Collider2D[] standHits = new Collider2D[1];
+
+    readonly List<HealthSystem> slots = new List<HealthSystem>();
     Collider2D body;
     SpriteRenderer look;
-    public SpriteRenderer Look => look;   // HirePanel lấy hình để vẽ viền
+
+    public event Action Changed;
+    public int Alive { get; private set; }
+    public bool HasRoom => Alive + unitsPerHire <= maxAlive;
+    public bool HiresPawns { get; private set; }
+    public SpriteRenderer Look => look;
+
     void Awake()
     {
         body = GetComponent<Collider2D>();
@@ -39,23 +48,16 @@ public class HireBuilding : MonoBehaviour
         else
         {
             HiresPawns = unitPrefab.GetComponent<PawnAI>() != null;
-            // Object trong scene có scene hợp lệ, prefab trong Assets thì không.
             if (unitPrefab.gameObject.scene.IsValid())
                 Debug.LogWarning($"{name}: unitPrefab đang là lính trong scene. Con này chết thì không thuê được nữa. Hãy kéo prefab từ Assets/Prefabs vào.", this);
         }
         foreach (HealthSystem unit in startingUnits)
-        {
-            if (unit !=null ) Register(unit);
-        }
+            if (unit != null) Register(unit);
     }
-    void OnEnable()=>All.Add(this);
-    void OnDisable()=>All.Remove(this);
-    public float DistanceTo(Vector2 point)
-    {
-        return Vector2.Distance(body.ClosestPoint(point), point);
-    }
-    // Điểm trên bản đồ có nằm trên hình nhà không. Dùng hình chứ không dùng collider,
-    // vì collider chỉ là phần chân nhà, bấm rất khó trúng.
+
+    void OnEnable() => All.Add(this);
+    void OnDisable() => All.Remove(this);
+
     public bool Contains(Vector2 point)
     {
         if (look == null) return body.OverlapPoint(point);
@@ -63,24 +65,26 @@ public class HireBuilding : MonoBehaviour
         return point.x >= b.min.x && point.x <= b.max.x
             && point.y >= b.min.y && point.y <= b.max.y;
     }
+
     public bool TryHire(TaskType task = TaskType.None)
     {
         if (unitPrefab == null || !HasRoom) return false;
         if (!ResourceManager.Instance.SpendResources(woodCost, goldCost)) return false;
-        for (int i=0; i<unitsPerHire; i++)
+        for (int i = 0; i < unitsPerHire; i++)
         {
             Vector2 offset = Random.insideUnitCircle * 0.5f;
             Vector2 position = StandPoint((Vector2)spawnPoint.position + offset);
             int slot = HiresPawns ? -1 : FreeSlot();
             if (slot >= 0) position = SlotPosition(slot);
             HealthSystem unit = Instantiate(unitPrefab, position, Quaternion.identity);
-            if(unit.TryGetComponent(out PawnAI pawn)) pawn.startTask = task;
+            if (unit.TryGetComponent(out PawnAI pawn)) pawn.startTask = task;
             Register(unit, slot);
         }
-        AudioManager.Instance.PlaySound("summon");
+        AudioManager.Instance.PlaySound(SoundKeys.Summon);
         Changed?.Invoke();
         return true;
     }
+
     void Register(HealthSystem unit, int slot = -1)
     {
         Alive++;
@@ -92,8 +96,6 @@ public class HireBuilding : MonoBehaviour
         slots[slot] = unit;
         unit.gameObject.AddComponent<GuardPost>().Init(SlotPosition(slot), hired);
     }
-
-    readonly List<HealthSystem> slots = new List<HealthSystem>();
 
     int FreeSlot()
     {
@@ -113,17 +115,11 @@ public class HireBuilding : MonoBehaviour
         return StandPoint(origin + side * x + forward * (row * 0.9f), i);
     }
 
-    // Nhà đặt sát sông thì chỗ đứng có thể rơi xuống nước hoặc sang bờ bên kia.
-    // Tìm điểm gần nhất cùng mảnh đất với nhà, không dính nước, nhà, cây.
-    const float StandRadius = 0.35f;
-    static readonly Vector2[] Around = { Vector2.up, Vector2.down, Vector2.left, Vector2.right };
-    static readonly Collider2D[] standHits = new Collider2D[1];
-
     Vector2 StandPoint(Vector2 wanted, int forSlot = -1)
     {
         BuildGrid grid = BuildGrid.Instance;
         int land = grid != null ? grid.LandOf(body.bounds.center) : 0;
-        int blockers = LayerMask.GetMask("Default", "AllyBuilding", "Resource");
+        int blockers = Layers.StandBlockers;
         if (CanStand(wanted, grid, land, blockers, forSlot)) return wanted;
         for (float radius = 0.5f; radius <= 4f; radius += 0.5f)
         {
@@ -144,7 +140,6 @@ public class HireBuilding : MonoBehaviour
 
     bool CanStand(Vector2 point, BuildGrid grid, int land, int blockers, int forSlot)
     {
-        // Không trùng chỗ đứng của lính khác cùng nhà.
         for (int j = 0; forSlot >= 0 && j < slots.Count; j++)
         {
             if (j == forSlot || slots[j] == null || slots[j].IsDead) continue;
@@ -159,6 +154,7 @@ public class HireBuilding : MonoBehaviour
         var filter = new ContactFilter2D { useTriggers = false, useLayerMask = true, layerMask = blockers };
         return Physics2D.OverlapCircle(point, StandRadius, filter, standHits) == 0;
     }
+
     void HandleUnitDied()
     {
         Alive--;
