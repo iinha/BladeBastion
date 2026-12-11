@@ -4,8 +4,12 @@ public class GuardPost : MonoBehaviour, IWalker
 {
     public float guardRadius = 6f;
     public float arriveDistance = 0.5f;
+    // Đã đứng yên thì chỉ đi lại khi bị đẩy xa hơn mức này, tránh hai con đứng sát nhau đẩy qua đẩy lại.
+    public float leaveDistance = 1.2f;
 
     Vector2 post;
+    bool resting;
+    public Vector2 Post => post;
     CharacterBase unit;
 
     public void Init(Vector2 slot, bool placeHere)
@@ -44,9 +48,11 @@ public class GuardPost : MonoBehaviour, IWalker
     {
         destination = post;
         float sqr = (post - position).sqrMagnitude;
-        if (sqr <= arriveDistance * arriveDistance) return false;
+        if (resting && sqr <= leaveDistance * leaveDistance) return false;
+        resting = false;
+        if (sqr <= arriveDistance * arriveDistance) { resting = true; return false; }
         if ((position - lastPos).sqrMagnitude > 0.01f) { lastPos = position; stillSince = Time.time; }
-        else if (sqr < 1.5f * 1.5f && Time.time - stillSince > 1.5f) { post = position; return false; }
+        else if (sqr < 1.5f * 1.5f && Time.time - stillSince > 1.5f) { post = position; resting = true; return false; }
         return true;
     }
 

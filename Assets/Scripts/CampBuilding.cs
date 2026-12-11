@@ -28,6 +28,8 @@ public class CampBuilding : MonoBehaviour
         health = GetComponent<HealthSystem>();
         look = GetComponent<SpriteRenderer>();
         body = GetComponent<Collider2D>();
+        // Nhà trại nằm ở layer EnemyHurt, vốn không va với thân lính. Thêm vào để lính hai phe không đi xuyên nhà.
+        if (body != null) body.includeLayers |= LayerMask.GetMask("AllyBody", "EnemyBody");
         health.destroyOnDeath = false;
         health.OnDied += HandleDied;
     }

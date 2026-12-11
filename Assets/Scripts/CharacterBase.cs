@@ -136,12 +136,18 @@ public abstract class CharacterBase : MonoBehaviour
         Collider2D body = Solid();
         if (body == null) return desired;
 
-        var filter = new ContactFilter2D { useTriggers = false, useLayerMask = true, layerMask = obstacleLayers };
+        int bodyLayer = body.gameObject.layer;
+        bool crowd = bodyLayer == LayerMask.NameToLayer("AllyBody") || bodyLayer == LayerMask.NameToLayer("EnemyBody");
+        int campLayer = LayerMask.NameToLayer("EnemyHurt");
+        int mask = crowd ? obstacleLayers | (1 << bodyLayer) | (1 << campLayer) : obstacleLayers;
+        var filter = new ContactFilter2D { useTriggers = false, useLayerMask = true, layerMask = mask };
         int count = body.Cast(desired, filter, castHits, 0.5f);
         RaycastHit2D hit = default;
         for (int i = 0; i < count; i++)
         {
             if (IsTarget(castHits[i].collider)) continue;
+            // Layer EnemyHurt còn có thân lính địch; chỉ coi nhà trại là vật cản.
+            if (castHits[i].collider.gameObject.layer == campLayer && !castHits[i].collider.TryGetComponent(out CampBuilding _)) continue;
             if (hit.collider == null || castHits[i].distance < hit.distance) hit = castHits[i];
         }
 
@@ -150,6 +156,10 @@ public abstract class CharacterBase : MonoBehaviour
             detourSide = 0;
             return desired;
         }
+        // Gặp lính cùng phe phía trước: cả hai cùng lách sang phải của mình nên đi ngược chiều sẽ tránh được nhau,
+        // không đâm đầu đẩy qua đẩy lại.
+        if (crowd && hit.collider.gameObject.layer == bodyLayer)
+            return (new Vector2(desired.y, -desired.x) + desired * 0.4f).normalized;
         Vector2 tangent = new Vector2(-hit.normal.y, hit.normal.x);
         if (detourSide == 0) detourSide = Vector2.Dot(tangent, desired) >= 0f ? 1 : -1;
         return tangent * detourSide;

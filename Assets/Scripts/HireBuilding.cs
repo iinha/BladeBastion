@@ -69,8 +69,8 @@ public class HireBuilding : MonoBehaviour
         if (!ResourceManager.Instance.SpendResources(woodCost, goldCost)) return false;
         for (int i=0; i<unitsPerHire; i++)
         {
-            Vector3 offset = Random.insideUnitCircle * 0.5f;
-            Vector3 position = spawnPoint.position + offset;
+            Vector2 offset = Random.insideUnitCircle * 0.5f;
+            Vector2 position = StandPoint((Vector2)spawnPoint.position + offset);
             int slot = HiresPawns ? -1 : FreeSlot();
             if (slot >= 0) position = SlotPosition(slot);
             HealthSystem unit = Instantiate(unitPrefab, position, Quaternion.identity);
@@ -110,7 +110,54 @@ public class HireBuilding : MonoBehaviour
         Vector2 side = new Vector2(-forward.y, forward.x);
         int row = i / 3, col = i % 3;
         float x = row % 2 == 0 ? col - 1 : col - 0.5f;
-        return origin + side * x + forward * (row * 0.9f);
+        return StandPoint(origin + side * x + forward * (row * 0.9f), i);
+    }
+
+    // Nhà đặt sát sông thì chỗ đứng có thể rơi xuống nước hoặc sang bờ bên kia.
+    // Tìm điểm gần nhất cùng mảnh đất với nhà, không dính nước, nhà, cây.
+    const float StandRadius = 0.35f;
+    static readonly Vector2[] Around = { Vector2.up, Vector2.down, Vector2.left, Vector2.right };
+    static readonly Collider2D[] standHits = new Collider2D[1];
+
+    Vector2 StandPoint(Vector2 wanted, int forSlot = -1)
+    {
+        BuildGrid grid = BuildGrid.Instance;
+        int land = grid != null ? grid.LandOf(body.bounds.center) : 0;
+        int blockers = LayerMask.GetMask("Default", "AllyBuilding", "Resource");
+        if (CanStand(wanted, grid, land, blockers, forSlot)) return wanted;
+        for (float radius = 0.5f; radius <= 4f; radius += 0.5f)
+        {
+            Vector2 best = wanted;
+            float bestDistance = float.MaxValue;
+            for (int i = 0; i < 16; i++)
+            {
+                float angle = i * Mathf.PI / 8f;
+                Vector2 point = wanted + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius;
+                if (!CanStand(point, grid, land, blockers, forSlot)) continue;
+                float distance = (point - (Vector2)transform.position).sqrMagnitude;
+                if (distance < bestDistance) { bestDistance = distance; best = point; }
+            }
+            if (bestDistance < float.MaxValue) return best;
+        }
+        return wanted;
+    }
+
+    bool CanStand(Vector2 point, BuildGrid grid, int land, int blockers, int forSlot)
+    {
+        // Không trùng chỗ đứng của lính khác cùng nhà.
+        for (int j = 0; forSlot >= 0 && j < slots.Count; j++)
+        {
+            if (j == forSlot || slots[j] == null || slots[j].IsDead) continue;
+            if (slots[j].TryGetComponent(out GuardPost other) && (other.Post - point).sqrMagnitude < 0.8f * 0.8f) return false;
+        }
+        if (grid != null && land != 0)
+        {
+            if (grid.LandOf(point) != land) return false;
+            foreach (Vector2 step in Around)
+                if (grid.LandOf(point + step * 0.6f) != land) return false;
+        }
+        var filter = new ContactFilter2D { useTriggers = false, useLayerMask = true, layerMask = blockers };
+        return Physics2D.OverlapCircle(point, StandRadius, filter, standHits) == 0;
     }
     void HandleUnitDied()
     {

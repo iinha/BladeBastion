@@ -19,12 +19,15 @@ public class BuildGrid : MonoBehaviour
 
     Tilemap[] lands;
     Tilemap[] decor;
+    SpriteRenderer[] rocks = new SpriteRenderer[0];
 
     void Awake()
     {
         Instance = this;
         lands = new[] { FindTilemap("Grass_L1"), FindTilemap("Grass_L2"), FindTilemap("Grass_L3") };
         decor = new[] { FindTilemap("AutoDecor"), FindTilemap("Decor") };
+        Transform rockParent = transform.Find("Rocks"); // đá cạn là sprite, không phải tile
+        if (rockParent != null) rocks = rockParent.GetComponentsInChildren<SpriteRenderer>(true);
     }
 
     Tilemap FindTilemap(string name)
@@ -41,6 +44,13 @@ public class BuildGrid : MonoBehaviour
             for (int x = 0; x < size.x; x++)
                 for (int y = 0; y < size.y; y++)
                     layer.SetTile(new Vector3Int(corner.x + x, corner.y + y, 0), null);
+        }
+        var area = new Rect(corner, size);
+        foreach (SpriteRenderer rock in rocks)
+        {
+            if (rock == null || !rock.gameObject.activeSelf) continue;
+            Bounds b = rock.bounds;
+            if (area.Overlaps(new Rect(b.min, b.size))) rock.gameObject.SetActive(false);
         }
     }
 

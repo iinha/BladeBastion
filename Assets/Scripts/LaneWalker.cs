@@ -5,11 +5,13 @@ public class LaneWalker : MonoBehaviour, IWalker
     public static readonly System.Collections.Generic.List<LaneWalker> All = new System.Collections.Generic.List<LaneWalker>();
 
     public float arriveDistance = 0.6f;
+    public float leaveDistance = 1.2f;
 
     static Tide tide;
     EnemyCamp camp;
     Vector2 post;
     int nextPoint;
+    bool resting;
 
     public bool Marching { get; private set; }
 
@@ -39,7 +41,13 @@ public class LaneWalker : MonoBehaviour, IWalker
         destination = post;
         if (camp == null) return false;
         float near = arriveDistance * arriveDistance;
-        if (!Marching) return (post - position).sqrMagnitude > near;
+        if (!Marching)
+        {
+            float sqr = (post - position).sqrMagnitude;
+            if (resting && sqr <= leaveDistance * leaveDistance) return false;
+            resting = sqr <= near;
+            return !resting;
+        }
 
         var route = camp.Route;
         while (nextPoint < route.Count && (route[nextPoint] - position).sqrMagnitude <= near) nextPoint++;

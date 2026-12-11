@@ -49,7 +49,10 @@ public class LancerAI : CharacterBase
         }
 
         Vector2 myCenter = bodyCollider.bounds.center;
-        Vector2 targetCenter = targetCollider.bounds.center;
+        // Nhà trại to và chặn thân lính: nhắm vào mép gần nhất thay vì tâm, nếu không sẽ húc mãi không tới chỗ đánh.
+        Vector2 targetCenter = currentTarget.TryGetComponent(out CampBuilding _)
+            ? targetCollider.ClosestPoint(myCenter)
+            : (Vector2)targetCollider.bounds.center;
         Vector2 toTarget = targetCenter - myCenter;
 
         Face(toTarget.x);
