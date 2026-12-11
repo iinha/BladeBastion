@@ -25,6 +25,18 @@ public class Tide : MonoBehaviour
         SetAlpha(0f);
     }
 
+    public bool Blocks(Vector2 from, Vector2 to)
+    {
+        if (IsOpen) return false;
+        int steps = Mathf.CeilToInt(Vector2.Distance(from, to) / 0.25f);
+        for (int i = 0; i <= steps; i++)
+        {
+            Vector2 point = Vector2.Lerp(from, to, steps == 0 ? 0f : (float)i / steps);
+            if (block.HasTile(block.WorldToCell(point))) return true;
+        }
+        return false;
+    }
+
     void OnEnable()
     {
         dayNight.NightChanged += HandleNightChanged;
@@ -51,7 +63,9 @@ public class Tide : MonoBehaviour
     IEnumerator Rise()
     {
         IsOpen = false;
-        MovePlayerToShore();
+        MoveToShore(player);
+        foreach (CharacterBase unit in FindObjectsByType<CharacterBase>(FindObjectsSortMode.None))
+            if (unit.TryGetComponent(out Rigidbody2D body)) MoveToShore(body);
         blockBody.simulated = true;
         yield return Fade(0f);
     }
@@ -72,17 +86,18 @@ public class Tide : MonoBehaviour
         sand.color = sandFoam.color = new Color(1f, 1f, 1f, alpha);
     }
 
-    void MovePlayerToShore()
+    void MoveToShore(Rigidbody2D body)
     {
-        Vector2 feet = player.position + Vector2.down * 0.4f;
+        if (body == null) return;
+        Vector2 feet = body.position + Vector2.down * 0.4f;
         if (!block.HasTile(block.WorldToCell(feet))) return;
 
         Transform nearest = shores.GetChild(0);
         foreach (Transform shore in shores)
-            if (Vector2.Distance(shore.position, player.position) < Vector2.Distance(nearest.position, player.position))
+            if (Vector2.Distance(shore.position, body.position) < Vector2.Distance(nearest.position, body.position))
                 nearest = shore;
 
-        player.position = nearest.position;
-        player.linearVelocity = Vector2.zero;
+        body.position = nearest.position;
+        body.linearVelocity = Vector2.zero;
     }
 }

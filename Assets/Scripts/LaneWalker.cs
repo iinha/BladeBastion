@@ -54,7 +54,7 @@ public class LaneWalker : MonoBehaviour, IWalker
         while (nextPoint < route.Count && (route[nextPoint] - position).sqrMagnitude <= near) nextPoint++;
         if (nextPoint >= route.Count) return false;
         destination = route[nextPoint];
-        return true;
+        return tide == null || !tide.Blocks(position, destination);
     }
 
     public bool Allows(Vector2 position, Vector2 target)

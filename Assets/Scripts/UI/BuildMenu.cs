@@ -153,7 +153,7 @@ public class BuildMenu : MonoBehaviour
     void MovePreview()
     {
         corner = CornerBesidePlayer(chosen.size);
-        bool fits = BuildGrid.Instance.CanBuild(corner, chosen.size);
+        bool fits = BuildGrid.Instance.CanBuild(corner, chosen.size) && !HasUnits(corner, chosen.size);
         area.transform.position = Center();
         area.color = fits ? good : bad;
         ghost.transform.position = BuildingPosition();
@@ -180,7 +180,7 @@ public class BuildMenu : MonoBehaviour
 
     void Place()
     {
-        if (!BuildGrid.Instance.CanBuild(corner, chosen.size)) return;
+        if (!BuildGrid.Instance.CanBuild(corner, chosen.size) || HasUnits(corner, chosen.size)) return;
         var wallet = ResourceManager.Instance;
         if (!wallet.SpendResources(chosen.woodCost, chosen.goldCost)) return;
 
@@ -201,6 +201,15 @@ public class BuildMenu : MonoBehaviour
         look.enabled = false;
         yield return new WaitForSeconds(hiddenTime);
         if (look != null) look.enabled = true;
+    }
+
+    bool HasUnits(Vector2Int at, Vector2Int size)
+    {
+        Vector2 center = at + (Vector2)size * 0.5f;
+        Vector2 area = (Vector2)size - Vector2.one * 0.1f;
+        foreach (Collider2D hit in Physics2D.OverlapBoxAll(center, area, 0f, Layers.Units | Layers.Bodies))
+            if (!hit.transform.IsChildOf(player.transform)) return true;
+        return false;
     }
 
     bool CanAfford(BuildOption option)

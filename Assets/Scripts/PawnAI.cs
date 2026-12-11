@@ -29,6 +29,7 @@ public class PawnAI : CharacterBase
     WorkPoint skipped;
     float skipUntil;
     int detourSide;
+    int returnTries;
     readonly RaycastHit2D[] castHits = new RaycastHit2D[4];
 
     protected override bool Crowds => false;
@@ -166,6 +167,7 @@ public class PawnAI : CharacterBase
         targetBody = target != null ? target.GetComponent<Collider2D>() : null;
         closest = float.MaxValue;
         progressTime = Time.time;
+        returnTries = 0;
     }
 
     bool GaveUp()
@@ -181,6 +183,27 @@ public class PawnAI : CharacterBase
         skipped = currentWorkPoint;
         skipUntil = Time.time + 20f;
         FindNearestAvailableWorkPoint();
+        return true;
+    }
+
+    bool StuckReturning()
+    {
+        float distance = (Goal - Feet).magnitude;
+        if (distance < closest - 0.1f)
+        {
+            closest = distance;
+            progressTime = Time.time;
+            return false;
+        }
+        if (Time.time - progressTime < 3f) return false;
+        closest = distance;
+        progressTime = Time.time;
+        if (++returnTries < 3)
+        {
+            detourSide = detourSide == 0 ? 1 : -detourSide;
+            return false;
+        }
+        DeliverResources();
         return true;
     }
 
@@ -266,7 +289,7 @@ public class PawnAI : CharacterBase
                     return;
                 }
                 if (Arrived) DeliverResources();
-                else MoveAction();
+                else if (!StuckReturning()) MoveAction();
                 break;
         }
     }
