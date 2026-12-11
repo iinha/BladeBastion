@@ -24,7 +24,7 @@ public class GameResult : MonoBehaviour
     bool ended;
     void Awake()
     {
-        Time.timeScale = 1f; 
+        Time.timeScale = 1f;
         panel.SetActive(false);
         restartButton.onClick.AddListener(Restart);
         restartButton.AddTapSound();
@@ -51,7 +51,7 @@ public class GameResult : MonoBehaviour
         bestText.color = newRecord ? recordTextColor : normalTextColor;
         recordFrame.SetActive(newRecord);
         AudioManager.Instance.StopBgm();
-        AudioManager.Instance.PlaySound("lose");
+        AudioManager.Instance.PlaySound(SoundKeys.Lose);
         Show("Tổng kết", $"{day} ngày");
     }
     public void Win() => Show("Chiến thắng", "Đã chiếm hết trại địch.");

@@ -4,8 +4,8 @@ using UnityEngine;
 public class LancerAI : CharacterBase
 {
     public float attackCooldown = 1.2f;
-    public float attackDuration = 0.4f;      
-    public float minAttackDistance = 0.8f;   
+    public float attackDuration = 0.4f;
+    public float minAttackDistance = 0.8f;
     public float aimTolerance = 0.15f;
     public float holdTolerance = 0.35f;
     private bool inPosition;
@@ -49,13 +49,12 @@ public class LancerAI : CharacterBase
         }
 
         Vector2 myCenter = bodyCollider.bounds.center;
-        // Nhà trại to và chặn thân lính: nhắm vào mép gần nhất thay vì tâm, nếu không sẽ húc mãi không tới chỗ đánh.
         Vector2 targetCenter = currentTarget.TryGetComponent(out CampBuilding _)
             ? targetCollider.ClosestPoint(myCenter)
             : (Vector2)targetCollider.bounds.center;
         Vector2 toTarget = targetCenter - myCenter;
 
-        Face(toTarget.x);
+        transform.FaceX(toTarget.x, 0.05f);
         attackDir = GetAttackDirection(toTarget);
 
         float angle = (90f - attackDir * 45f) * Mathf.Deg2Rad;
@@ -102,7 +101,7 @@ public class LancerAI : CharacterBase
 
         animator.SetInteger("AttackDir", attackDir);
         animator.SetTrigger("Attack");
-        AudioManager.Instance.PlaySound("slash");
+        AudioManager.Instance.PlaySound(SoundKeys.Slash);
     }
 
     protected override void IdleAction()
@@ -110,15 +109,6 @@ public class LancerAI : CharacterBase
         animator.ResetTrigger("Attack");
         rb.linearVelocity = Vector2.zero;
         animator.SetFloat("Speed", 0);
-    }
-
-    private void Face(float dx)
-    {
-        if (Mathf.Abs(dx) < 0.05f) return;
-
-        Vector3 scale = transform.localScale;
-        scale.x = Mathf.Abs(scale.x) * Mathf.Sign(dx);
-        transform.localScale = scale;
     }
 
     private int GetAttackDirection(Vector2 dir)

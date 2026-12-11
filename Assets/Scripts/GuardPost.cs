@@ -4,13 +4,15 @@ public class GuardPost : MonoBehaviour, IWalker
 {
     public float guardRadius = 6f;
     public float arriveDistance = 0.5f;
-    // Đã đứng yên thì chỉ đi lại khi bị đẩy xa hơn mức này, tránh hai con đứng sát nhau đẩy qua đẩy lại.
     public float leaveDistance = 1.2f;
 
     Vector2 post;
     bool resting;
-    public Vector2 Post => post;
     CharacterBase unit;
+    Vector2 lastPos;
+    float stillSince;
+
+    public Vector2 Post => post;
 
     public void Init(Vector2 slot, bool placeHere)
     {
@@ -36,13 +38,9 @@ public class GuardPost : MonoBehaviour, IWalker
         Vector2 scale = body.transform.lossyScale;
         scale = new Vector2(Mathf.Abs(scale.x), Mathf.Abs(scale.y));
         Vector2 center = point + Vector2.Scale(body.offset, scale);
-        var filter = new ContactFilter2D { useTriggers = false, useLayerMask = true,
-            layerMask = LayerMask.GetMask("Default", "AllyBuilding", "Resource") };
+        var filter = new ContactFilter2D { useTriggers = false, useLayerMask = true, layerMask = Layers.StandBlockers };
         return Physics2D.OverlapBox(center, Vector2.Scale(body.size, scale), 0f, filter, new Collider2D[1]) == 0;
     }
-
-    Vector2 lastPos;
-    float stillSince;
 
     public bool TryGetDestination(Vector2 position, out Vector2 destination)
     {

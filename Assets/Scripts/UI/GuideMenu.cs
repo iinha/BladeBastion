@@ -1,7 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// Bảng Hướng dẫn nhiều trang, dùng chung cho màn chơi và Menu.
 public class GuideMenu : MonoBehaviour
 {
     const string SeenKey = "guide_seen";

@@ -15,19 +15,19 @@ public class DayNight : MonoBehaviour
     [SerializeField] float fadeTime = 3f;
 
     public event Action<bool> NightChanged;
-    public event Action<int> DayStarted;          // báo khi sang ngày mới, kèm số ngày
+    public event Action<int> DayStarted;
 
-    public int Day { get; private set; } = 1;     // ngày đầu tiên là ngày 1
+    public int Day { get; private set; } = 1;
 
     public bool IsNight { get; private set; }
     public float TimeLeft { get; private set; }
-    float darkness; 
+    float darkness;
 
     void Start()
     {
         TimeLeft = dayLength;
         AudioManager.Instance.SetNight(false);
-        AudioManager.Instance.ChangeBgm("inn");
+        AudioManager.Instance.ChangeBgm(SoundKeys.BgmDay);
     }
 
     void Update()
@@ -35,7 +35,7 @@ public class DayNight : MonoBehaviour
         TimeLeft -= Time.deltaTime;
         bool skip = false;
 #if UNITY_EDITOR
-        skip = Input.GetKeyDown(KeyCode.N); // Phím test, bản build không có.
+        skip = Input.GetKeyDown(KeyCode.N);
 #endif
         if (TimeLeft <= 0f || skip) SetNight(!IsNight);
 
@@ -52,9 +52,9 @@ public class DayNight : MonoBehaviour
     {
         IsNight = night;
         TimeLeft = night ? nightLength : dayLength;
-        if (!night) Day++;                        // hết đêm là sang ngày mới
+        if (!night) Day++;
         AudioManager.Instance.SetNight(night);
-        AudioManager.Instance.ChangeBgm(night ? "war" : "inn");
+        AudioManager.Instance.ChangeBgm(night ? SoundKeys.BgmNight : SoundKeys.BgmDay);
         NightChanged?.Invoke(night);
         if (!night) DayStarted?.Invoke(Day);
         if (!night) HealAllies();
@@ -62,8 +62,7 @@ public class DayNight : MonoBehaviour
 
     static void HealAllies()
     {
-        int allies = LayerMask.GetMask("AllyHurt", "AllyBuilding");
         foreach (HealthSystem unit in FindObjectsByType<HealthSystem>(FindObjectsSortMode.None))
-            if ((allies & (1 << unit.gameObject.layer)) != 0) unit.HealFull();
+            if ((Layers.Allies & (1 << unit.gameObject.layer)) != 0) unit.HealFull();
     }
 }

@@ -1,8 +1,9 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class LaneWalker : MonoBehaviour, IWalker
 {
-    public static readonly System.Collections.Generic.List<LaneWalker> All = new System.Collections.Generic.List<LaneWalker>();
+    public static readonly List<LaneWalker> All = new List<LaneWalker>();
 
     public float arriveDistance = 0.6f;
     public float leaveDistance = 1.2f;

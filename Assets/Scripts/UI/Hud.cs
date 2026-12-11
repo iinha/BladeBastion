@@ -2,6 +2,7 @@ using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+
 public class Hud : MonoBehaviour
 {
     [SerializeField] DayNight dayNight;
@@ -14,11 +15,11 @@ public class Hud : MonoBehaviour
     [SerializeField] HealthSystem home;
     [SerializeField] Image homeFill;
     [SerializeField] RectTransform homeMarker;
-  
+
     [SerializeField] TMP_Text wood;
     [SerializeField] TMP_Text gold;
     [SerializeField] TMP_Text clock;
-    [SerializeField] TMP_Text dayText;   
+    [SerializeField] TMP_Text dayText;
     [SerializeField] Button callNightButton;
 
     [Header("Đồng hồ")]
@@ -38,7 +39,6 @@ public class Hud : MonoBehaviour
     [SerializeField] Sprite threatIcon;
     [SerializeField] Sprite threatArrow;
 
-    // Đang chờ hồi sinh: khóa mọi tương tác của người chơi.
     public static bool InputLocked { get; private set; }
 
     PlayerController hero;
@@ -48,6 +48,7 @@ public class Hud : MonoBehaviour
     int shownRespawn = -1;
     int shownWood = -1;
     int shownGold = -1;
+
     void Start()
     {
         callNightButton.onClick.AddListener(dayNight.CallNight);
@@ -59,11 +60,11 @@ public class Hud : MonoBehaviour
         RefreshDay(dayNight.Day);
 
         RefreshResources();
-        RefreshHealth(player.currentHealth, player.maxHealth);
+        RefreshHealth(player.CurrentHealth, player.maxHealth);
         if (home != null)
         {
             home.OnHealthChanged += RefreshHome;
-            RefreshHome(home.currentHealth, home.maxHealth);
+            RefreshHome(home.CurrentHealth, home.maxHealth);
         }
         RefreshNight(dayNight.IsNight);
 
@@ -74,8 +75,7 @@ public class Hud : MonoBehaviour
         if (threatBack != null && threatIcon != null)
             ThreatPointer.Create(transform, player.transform, threatBack, threatIcon, threatArrow);
     }
-    // Phủ tối nhẹ cả màn hình + chữ đếm ngược ở giữa. Nằm trên cùng HUD và chặn mọi lần chạm,
-    // nên lúc chờ hồi sinh không bấm được nút nào, cũng không chạm được nhà trên map.
+
     void CreateRespawnBanner()
     {
         respawnBanner = new GameObject("RespawnBanner", typeof(RectTransform), typeof(Image));
@@ -104,7 +104,8 @@ public class Hud : MonoBehaviour
         respawnBannerText = label;
         respawnBanner.SetActive(false);
     }
-        void Update()
+
+    void Update()
     {
         RefreshRespawn();
 
@@ -116,51 +117,58 @@ public class Hud : MonoBehaviour
         if (dayNight.IsNight) clock.color = nightColor;
         else clock.color = second <= warnSeconds ? warnColor : dayColor;
     }
+
     void OnDestroy()
     {
         InputLocked = false;
-        if (ResourceManager.Instance != null)
-        {
-            ResourceManager.Instance.Changed -= RefreshResources;
-        }    
-        if (player!=null) player.OnHealthChanged -= RefreshHealth;
+        if (ResourceManager.Instance != null) ResourceManager.Instance.Changed -= RefreshResources;
+        if (player != null) player.OnHealthChanged -= RefreshHealth;
         if (home != null) home.OnHealthChanged -= RefreshHome;
-        if (dayNight!=null) dayNight.NightChanged -= RefreshNight;
-        if (dayNight != null) dayNight.DayStarted -= RefreshDay;
+        if (dayNight != null)
+        {
+            dayNight.NightChanged -= RefreshNight;
+            dayNight.DayStarted -= RefreshDay;
+        }
     }
+
     void RefreshDay(int day)
     {
-        if (dayText == null) return;       
+        if (dayText == null) return;
         dayText.text = $"Ngày {day}";
-        if (day > 1) StartCoroutine(Pop(dayText.transform));   
+        if (day > 1) StartCoroutine(Pop(dayText.transform));
     }
+
     void RefreshResources()
     {
         ShowAmount(wood, ResourceManager.Instance.currentWood, ref shownWood);
         ShowAmount(gold, ResourceManager.Instance.currentGold, ref shownGold);
     }
-    void ShowAmount (TMP_Text label, int amount, ref int shown)
+
+    void ShowAmount(TMP_Text label, int amount, ref int shown)
     {
         if (amount == shown) return;
-        if (shown >= 0 && amount >shown) StartCoroutine (Pop(label.transform));
+        if (shown >= 0 && amount > shown) StartCoroutine(Pop(label.transform));
         shown = amount;
         label.text = amount.ToString();
     }
+
     IEnumerator Pop(Transform label)
     {
         const float length = 0.2f;
-        for (float time = 0f; time <length; time += Time.deltaTime)
+        for (float time = 0f; time < length; time += Time.deltaTime)
         {
-            float wave = Mathf.Sin(time/length *Mathf.PI);
-            label.localScale = Vector3.one*(1f+0.3f*wave);
+            float wave = Mathf.Sin(time / length * Mathf.PI);
+            label.localScale = Vector3.one * (1f + 0.3f * wave);
             yield return null;
         }
         label.localScale = Vector3.one;
     }
+
     void RefreshHealth(int current, int max)
     {
-        healthFill.fillAmount = (float) current/max;
+        healthFill.fillAmount = (float)current / max;
     }
+
     void RefreshHome(int current, int max)
     {
         float value = (float)current / max;
@@ -168,7 +176,7 @@ public class Hud : MonoBehaviour
         homeMarker.anchorMin = new Vector2(value, homeMarker.anchorMin.y);
         homeMarker.anchorMax = new Vector2(value, homeMarker.anchorMax.y);
     }
-    // Giống nút kiếm: lớp tối phủ kín Avatar lúc Tướng chết rồi quét vòng về 0.
+
     void RefreshRespawn()
     {
         if (hero == null || respawnFill == null) return;
@@ -185,6 +193,7 @@ public class Hud : MonoBehaviour
             respawnBannerText.text = $"Hồi sinh sau {second}";
         }
     }
+
     void RefreshNight(bool night)
     {
         callNightButton.SetUsable(!night);

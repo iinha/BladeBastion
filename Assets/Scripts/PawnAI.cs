@@ -1,29 +1,50 @@
 using UnityEngine;
 using System.Collections.Generic;
 
-public class PawnAI: CharacterBase
+public class PawnAI : CharacterBase
 {
-    public static readonly List<PawnAI> All= new List<PawnAI>();
+    public static readonly List<PawnAI> All = new List<PawnAI>();
+
     public TaskType startTask = TaskType.ChopWood;
     public TaskType currentTask = TaskType.None;
-    private TaskType carriedType = TaskType.None;
     public int carryCapacity = 10;
     public int gatherPerHit = 2;
     public float workCooldown = 0.1f;
+    public float reach = 0.35f;
+
+    private enum PawnState { Idle, MovingToWork, Working, ReturnToBase };
+    const float BodyWidth = 0.5f, BodyHeight = 0.9f;
+
+    private PawnState currentState = PawnState.Idle;
+    private TaskType carriedType = TaskType.None;
+    private int currentCarriedAmount = 0;
     private float nextWorkTime = 0f;
     private float nextSearchTime = 0f;
-    private enum PawnState {Idle, MovingToWork, Working, ReturnToBase};
-    private PawnState currentState = PawnState.Idle;
     private WorkPoint currentWorkPoint;
-    private int currentCarriedAmount = 0;
     private HealthSystem health;
-    public float reach = 0.35f;
     private float feetOffset;
+    private Collider2D solid;
     private Collider2D targetBody;
     float closest, progressTime;
     WorkPoint skipped;
     float skipUntil;
+    int detourSide;
+    readonly RaycastHit2D[] castHits = new RaycastHit2D[4];
+
     protected override bool Crowds => false;
+
+    Vector2 Feet => (Vector2)transform.position + Vector2.up * feetOffset;
+    Vector2 Goal
+    {
+        get
+        {
+            if (targetBody == null || !targetBody.enabled) return currentTarget.position;
+            Bounds b = targetBody.bounds;
+            return new Vector2(Mathf.Clamp(Feet.x, b.min.x, b.max.x), b.min.y);
+        }
+    }
+    bool Arrived => (Goal - Feet).sqrMagnitude <= reach * reach
+        || (solid != null && targetBody != null && !targetBody.isTrigger && solid.IsTouching(targetBody));
 
     protected override void Awake()
     {
@@ -32,8 +53,6 @@ public class PawnAI: CharacterBase
         feetOffset = SortByBase.BaseOffset(GetComponent<Collider2D>());
         EnsureFeet();
     }
-    Collider2D solid;
-    const float BodyWidth = 0.5f, BodyHeight = 0.9f;
 
     void EnsureFeet()
     {
@@ -45,36 +64,41 @@ public class PawnAI: CharacterBase
         body.offset = new Vector2(0f, (feetOffset + BodyHeight * 0.5f) / scale);
         solid = body;
     }
+
     void Start()
     {
         AssignTask(startTask);
     }
+
     void OnEnable() => All.Add(this);
     void OnDisable() => All.Remove(this);
+
     public static int CountDoing(TaskType task)
     {
         int count = 0;
         foreach (PawnAI pawn in All)
-        {
             if (pawn.IsDoing(task)) count++;
-        }
         return count;
     }
+
     public static void MoveOne(TaskType task)
     {
         foreach (PawnAI pawn in All)
         {
-            if(pawn.IsDoing(task)) continue;
+            if (pawn.IsDoing(task)) continue;
             pawn.AssignTask(task);
             return;
         }
     }
+
     bool IsDoing(TaskType task)
     {
         return currentTask == task && (health == null || !health.IsDead);
     }
-    protected override void FindClosestTarget (){}
-    public void AssignTask (TaskType newTask)
+
+    protected override void FindClosestTarget() { }
+
+    public void AssignTask(TaskType newTask)
     {
         animator.ResetTrigger("Work");
         if (currentWorkPoint != null)
@@ -83,15 +107,10 @@ public class PawnAI: CharacterBase
             currentWorkPoint = null;
         }
         currentTask = newTask;
-        if (currentCarriedAmount > 0)
-        {
-            GoToNearestTownHall();
-        }
-        else
-        {
-            FindNearestAvailableWorkPoint();
-        }
+        if (currentCarriedAmount > 0) GoToNearestTownHall();
+        else FindNearestAvailableWorkPoint();
     }
+
     private void FindNearestAvailableWorkPoint()
     {
         if (currentWorkPoint != null) currentWorkPoint.ReleasePawn();
@@ -132,6 +151,7 @@ public class PawnAI: CharacterBase
             currentState = PawnState.Idle;
         }
     }
+
     bool InUnlockedZone(WorkPoint point)
     {
         BuildGrid grid = BuildGrid.Instance;
@@ -139,6 +159,7 @@ public class PawnAI: CharacterBase
         int land = grid.LandOf(point.transform.position);
         return land >= 1 && land <= grid.unlockedZones;
     }
+
     void SetTarget(Transform target)
     {
         currentTarget = target;
@@ -146,6 +167,7 @@ public class PawnAI: CharacterBase
         closest = float.MaxValue;
         progressTime = Time.time;
     }
+
     bool GaveUp()
     {
         float distance = (Goal - Feet).magnitude;
@@ -161,21 +183,6 @@ public class PawnAI: CharacterBase
         FindNearestAvailableWorkPoint();
         return true;
     }
-    Vector2 Feet => (Vector2)transform.position + Vector2.up * feetOffset;
-    Vector2 Goal
-    {
-        get
-        {
-            if (targetBody == null || !targetBody.enabled) return currentTarget.position;
-            Bounds b = targetBody.bounds;
-            return new Vector2(Mathf.Clamp(Feet.x, b.min.x, b.max.x), b.min.y);
-        }
-    }
-    bool Arrived => (Goal - Feet).sqrMagnitude <= reach * reach
-        || (solid != null && targetBody != null && !targetBody.isTrigger && solid.IsTouching(targetBody));
-
-    int detourSide;
-    readonly RaycastHit2D[] castHits = new RaycastHit2D[4];
 
     Vector2 Steer(Vector2 toGoal)
     {
@@ -195,21 +202,10 @@ public class PawnAI: CharacterBase
         if (detourSide == 0) detourSide = Vector2.Dot(tangent, desired) >= 0f ? 1 : -1;
         return tangent * detourSide;
     }
+
     private void GoToNearestTownHall()
     {
-        TownHall nearestBase = null;
-        float minSqrDist = Mathf.Infinity;
-
-        foreach (TownHall baseObj in TownHall.ActiveTownHalls)
-        {
-            float sqrDist = ((Vector2)baseObj.transform.position - (Vector2)transform.position).sqrMagnitude;
-            if (sqrDist < minSqrDist)
-            {
-                minSqrDist = sqrDist;
-                nearestBase = baseObj;
-            }
-        }
-
+        TownHall nearestBase = TownHall.Nearest(transform.position);
         if (nearestBase != null)
         {
             SetTarget(nearestBase.transform);
@@ -220,6 +216,7 @@ public class PawnAI: CharacterBase
             currentState = PawnState.Idle;
         }
     }
+
     protected override void Update()
     {
         switch (currentState)
@@ -255,7 +252,7 @@ public class PawnAI: CharacterBase
                 if (Time.time < nextWorkTime) break;
                 if (currentWorkPoint == null || !currentWorkPoint.isActiveAndEnabled)
                 {
-                    if (currentCarriedAmount > 0) {GoToNearestTownHall();}
+                    if (currentCarriedAmount > 0) GoToNearestTownHall();
                     else FindNearestAvailableWorkPoint();
                     return;
                 }
@@ -268,27 +265,16 @@ public class PawnAI: CharacterBase
                     GoToNearestTownHall();
                     return;
                 }
-                if (Arrived)
-                {
-                    DeliverResources();
-                }
-                else
-                {
-                    MoveAction();
-                }
+                if (Arrived) DeliverResources();
+                else MoveAction();
                 break;
         }
     }
+
     private void DeliverResources()
     {
-        if (carriedType == TaskType.ChopWood)
-        {
-            ResourceManager.Instance.AddWood(currentCarriedAmount);
-        }
-        else if (carriedType == TaskType.MineGold)
-        {
-            ResourceManager.Instance.AddGold(currentCarriedAmount);
-        }
+        if (carriedType == TaskType.ChopWood) ResourceManager.Instance.AddWood(currentCarriedAmount);
+        else if (carriedType == TaskType.MineGold) ResourceManager.Instance.AddGold(currentCarriedAmount);
         currentCarriedAmount = 0;
         carriedType = TaskType.None;
         if (currentWorkPoint != null && currentWorkPoint.isActiveAndEnabled)
@@ -300,70 +286,68 @@ public class PawnAI: CharacterBase
         {
             FindNearestAvailableWorkPoint();
         }
-
     }
+
     protected override void MoveAction()
     {
         Vector2 direction = Steer(Goal - Feet);
         rb.linearVelocity = direction * moveSpeed;
-        animator.SetFloat("Speed",rb.linearVelocity.magnitude);
-        if (Mathf.Abs(direction.x) > 0.01f)
-        {
-            Vector3 scale = transform.localScale;
-            scale.x = Mathf.Abs(scale.x) * Mathf.Sign(direction.x);
-            transform.localScale = scale;
-        }
+        animator.SetFloat("Speed", rb.linearVelocity.magnitude);
+        transform.FaceX(direction.x);
     }
+
     protected override void IdleAction()
     {
         rb.linearVelocity = Vector2.zero;
-        animator.SetFloat("Speed",0);
+        animator.SetFloat("Speed", 0);
     }
-     protected override void InteractAction()
+
+    protected override void InteractAction()
     {
         if (currentCarriedAmount >= carryCapacity)
-        {            
+        {
             GoToNearestTownHall();
             return;
         }
-            animator.SetTrigger("Work");
-            animator.SetInteger("TaskType", (int)currentTask);
+        animator.SetTrigger("Work");
+        animator.SetInteger("TaskType", (int)currentTask);
 
         if (currentTask == TaskType.ChopWood || currentTask == TaskType.MineGold)
         {
             ResourceNode node = currentWorkPoint.resourceNode;
             if (node != null)
             {
-                int amount = Mathf.Min(gatherPerHit, carryCapacity-currentCarriedAmount);
+                int amount = Mathf.Min(gatherPerHit, carryCapacity - currentCarriedAmount);
                 int harvested = node.Harvest(amount);
-                if (harvested>0){
+                if (harvested > 0)
+                {
                     carriedType = currentTask;
                     currentCarriedAmount += harvested;
-                    AudioManager.Instance.PlaySound(currentTask == TaskType.ChopWood ? "tree_hit" : "gold_mine");
+                    AudioManager.Instance.PlaySound(currentTask == TaskType.ChopWood ? SoundKeys.TreeHit : SoundKeys.GoldMine);
                 }
             }
         }
     }
-        void OnDestroy()
+
+    void OnDestroy()
     {
-        if(currentWorkPoint != null)
-        {
-            currentWorkPoint.ReleasePawn();
-        }
+        if (currentWorkPoint != null) currentWorkPoint.ReleasePawn();
     }
+
     private int GetLook()
     {
-        bool showCarry = currentCarriedAmount > 0 && (currentState == PawnState.ReturnToBase|| currentState == PawnState.Idle);
+        bool showCarry = currentCarriedAmount > 0 && (currentState == PawnState.ReturnToBase || currentState == PawnState.Idle);
         if (showCarry)
         {
             if (carriedType == TaskType.ChopWood) return 4;
             if (carriedType == TaskType.MineGold) return 5;
         }
-        return (int) currentTask;
+        return (int)currentTask;
     }
+
     void LateUpdate()
     {
         animator.SetInteger("TaskType", (int)currentTask);
-        animator.SetInteger("Look",GetLook());
+        animator.SetInteger("Look", GetLook());
     }
 }

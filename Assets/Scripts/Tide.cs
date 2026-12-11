@@ -2,14 +2,13 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
-// Gắn vào MapGrid. Đêm: nước rút, bãi cát hiện ra. Ngày: nước dâng, lối qua sông bị chặn.
 public class Tide : MonoBehaviour
 {
     [SerializeField] DayNight dayNight;
     [SerializeField] Rigidbody2D player;
     [SerializeField] float fadeTime = 3f;
 
-    public bool IsOpen { get; private set; } // AI địch sẽ hỏi biến này trước khi qua sông
+    public bool IsOpen { get; private set; }
 
     Tilemap sand, sandFoam, block;
     Rigidbody2D blockBody;
@@ -18,7 +17,6 @@ public class Tide : MonoBehaviour
 
     void Awake()
     {
-        // Tìm theo tên, không kéo thả: chạy lại tool thì các object con này bị tạo mới.
         sand = transform.Find("Tide/Sand").GetComponent<Tilemap>();
         sandFoam = transform.Find("Tide/SandFoam").GetComponent<Tilemap>();
         block = transform.Find("Tide/Block").GetComponent<Tilemap>();
@@ -43,7 +41,6 @@ public class Tide : MonoBehaviour
         running = StartCoroutine(night ? Ebb() : Rise());
     }
 
-    // Triều rút: cát hiện xong mới cho qua.
     IEnumerator Ebb()
     {
         yield return Fade(1f);
@@ -51,7 +48,6 @@ public class Tide : MonoBehaviour
         IsOpen = true;
     }
 
-    // Triều lên: đưa Tướng ra khỏi lối qua, chặn lại, rồi nước mới phủ dần.
     IEnumerator Rise()
     {
         IsOpen = false;
@@ -78,7 +74,6 @@ public class Tide : MonoBehaviour
 
     void MovePlayerToShore()
     {
-        // Hỏi ô dưới chân: ở mép trên của lối qua, giữa người Tướng đã nằm ở ô nước phía trên.
         Vector2 feet = player.position + Vector2.down * 0.4f;
         if (!block.HasTile(block.WorldToCell(feet))) return;
 
