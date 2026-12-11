@@ -145,5 +145,6 @@ public class EnemyDirector : MonoBehaviour
         unit.ResetHealth();
         foreach (HitBox hit in unit.GetComponentsInChildren<HitBox>(true))
             hit.damage = Mathf.RoundToInt(hit.damage * scale);
+        if (unit.TryGetComponent(out ArcherAI archer)) archer.damageScale = scale;
     }
 }

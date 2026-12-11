@@ -7,6 +7,7 @@ public class ArcherAI : CharacterBase
     public Transform firePoint;
     public float attackCooldown = 1f;
     public float attackDuration = 0.8f;
+    public float damageScale = 1f;
     private float nextAttackTime = 0f;
     private float attackEndTime = 0f;
     private Transform shotTarget;
@@ -27,6 +28,7 @@ public class ArcherAI : CharacterBase
         if (targetCollider == null || !targetCollider.enabled) return;
         Vector2 aimPoint = targetCollider.bounds.center;
         ArrowProjectile arrow = Instantiate (arrowPrefab, firePoint.position, Quaternion.identity);
+        arrow.damage = Mathf.RoundToInt(arrow.damage * damageScale);
         arrow.Launch(aimPoint);
         AudioManager.Instance.PlaySound("archer_shoot");
     }

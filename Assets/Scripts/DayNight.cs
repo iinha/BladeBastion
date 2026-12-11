@@ -57,5 +57,13 @@ public class DayNight : MonoBehaviour
         AudioManager.Instance.ChangeBgm(night ? "war" : "inn");
         NightChanged?.Invoke(night);
         if (!night) DayStarted?.Invoke(Day);
+        if (!night) HealAllies();
+    }
+
+    static void HealAllies()
+    {
+        int allies = LayerMask.GetMask("AllyHurt", "AllyBuilding");
+        foreach (HealthSystem unit in FindObjectsByType<HealthSystem>(FindObjectsSortMode.None))
+            if ((allies & (1 << unit.gameObject.layer)) != 0) unit.HealFull();
     }
 }

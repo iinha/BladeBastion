@@ -32,6 +32,12 @@ public class HealthSystem : MonoBehaviour
         currentHealth = maxHealth;
         OnHealthChanged?.Invoke(currentHealth,maxHealth);
     }
+    public void HealFull()
+    {
+        if (isDead || currentHealth == maxHealth) return;
+        currentHealth = maxHealth;
+        OnHealthChanged?.Invoke(currentHealth, maxHealth);
+    }
     private void Die()
     {
         isDead = true;

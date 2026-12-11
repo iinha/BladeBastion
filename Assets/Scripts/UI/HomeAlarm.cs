@@ -3,7 +3,7 @@ public class HomeAlarm : MonoBehaviour
 {
     [SerializeField] HealthSystem home;
     [SerializeField] RectTransform sign;
-    [SerializeField] float quietTime = 5f;
+    [SerializeField] float quietTime = 2f;
     [SerializeField] float angle = 8f;
     [SerializeField] float speed = 40f;
 

@@ -69283,7 +69283,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   home: {fileID: 1288289667}
   sign: {fileID: 1011143849}
-  quietTime: 5
+  quietTime: 2
   angle: 8
   speed: 40
 --- !u!114 &592912047

@@ -172,7 +172,7 @@ MonoBehaviour:
   woodCost: 30
   goldCost: 25
   unitsPerHire: 1
-  maxAlive: 4
+  maxAlive: 3
   startingUnits: []
 --- !u!114 &3826652933882948317
 MonoBehaviour:
