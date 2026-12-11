@@ -41,7 +41,7 @@ public class Tutorial : MonoBehaviour
         "Chạm Nhà chính, chọn rìu hoặc cuốc để thuê thợ. Thợ rìu đốn gỗ, thợ cuốc đào vàng.",
         "Đứng trên cỏ, bấm búa rồi chọn công trình để xây bằng gỗ và vàng.",
         "Ban đêm địch sẽ đột kích! Khi phe ta bị đánh ngoài màn hình, icon kiếm đỏ ở mép sẽ chỉ hướng. Đừng để bị kẹt trong lãnh thổ địch!",
-        "Bấm nút tăng tốc để đến ban đêm nhanh hơn hoặc tiếp tục chờ đợi. Nhà chính sập là thua, trụ được càng nhiều ngày càng tốt!"
+        "Bấm nút tăng tốc để đêm tới nhanh hơn. Mỗi sáng phe ta hồi đầy máu, nhưng địch mạnh dần theo ngày. Nhà chính sập là thua!"
     };
 
     int step;

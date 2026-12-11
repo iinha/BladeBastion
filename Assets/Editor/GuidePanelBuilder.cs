@@ -237,7 +237,7 @@ public static class GuidePanelBuilder
         Frame(s, 'C', 1416, 26, 268, 136);
         Frame(s, 'R', 1826, 30, 328, 122);
         Note(s, 'L', 720, 240, "Máu của bạn", "Gục thì hồi sinh\nở Nhà chính", -1);
-        Note(s, 'L', 520, 450, "Máu Nhà chính", "Hết máu là thua", -1);
+        Note(s, 'L', 520, 450, "Máu Nhà chính", "Hết máu là thua, sáng hồi đầy", -1);
         Note(s, 'L', 200, 600, "Gọi đêm", "Cho đêm tới sớm hơn", -1);
         Note(s, 'C', 1330, 460, "Gỗ và vàng", "Dùng để thuê và xây", 0);
         Note(s, 'C', 1720, 460, "Đồng hồ", "Còn bao lâu\ntới đêm / sáng", 0);
@@ -245,6 +245,16 @@ public static class GuidePanelBuilder
         ThreatBadge(s, 1170, 985);
         Frame(s, 'C', 1100, 915, 140, 140);
         Note(s, 'C', 1170, 760, "Phe ta bị đánh", "Icon chỉ hướng có giao tranh", 0);
+    }
+
+    // Giống AlarmSign trong trận, nghiêng sẵn cho ra dáng đang rung.
+    static void AlarmBadge(Space s, float x, float y)
+    {
+        Image badge = Picture("AlarmBadge", s.root, Ui + "Buttons/TinyRoundRedButton.png", new Vector2(128, 128));
+        Place(badge.rectTransform, s, 'L', x, y, new Vector2(0.5f, 0.5f));
+        badge.rectTransform.localEulerAngles = new Vector3(0f, 0f, 8f);
+        Image home = Picture("Icon", badge.transform, "Assets/Tiny Swords/Buildings/Blue Buildings/Monastery.png", new Vector2(96, 150));
+        home.rectTransform.anchoredPosition = new Vector2(0, 12);
     }
 
     // Giống ThreatPointer trong trận, nằm sát mép dưới nên mũi tên chỉ xuống.
@@ -272,6 +282,9 @@ public static class GuidePanelBuilder
         Note(s, 'R', 1860, 620, "Nút kiếm", "Chém kẻ địch", 1);
         Note(s, 'R', 2050, 400, "Nút búa", "Xây Nhà lính, Tháp", 1);
         Note(s, 'R', 2140, 210, "Cài đặt", "Âm lượng, chơi lại, hướng dẫn", 1);
+        AlarmBadge(s, 110, 464);
+        Frame(s, 'L', 38, 392, 144, 144);
+        Note(s, 'L', 210, 445, "Nhà chính bị đánh", "Rung tới khi yên 2 giây", -1);
     }
 
     static void MapNotes(Space s)
