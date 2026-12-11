@@ -1,2 +1,110 @@
-# BladeBastion
+# ⚔ Blade&Bastion
 
+![Platform](https://img.shields.io/badge/Platform-Android-3DDC84?logo=android&logoColor=white)
+![Engine](https://img.shields.io/badge/Engine-Unity%206-000000?logo=unity&logoColor=white)
+[![Download](https://img.shields.io/badge/Download-Android-3DDC84?logo=android&logoColor=white)](https://drive.google.com/file/d/1eT5A2j1l9L0aWp-2x8WXBtwwsqV0e6_K/view?usp=sharing)
+
+**Blade&Bastion** là game giải trí thể loại chiến thuật sinh tồn 2D trên Android. Người chơi vào vai một hiệp sĩ, quản lý tài nguyên, xây dựng căn cứ và chỉ huy binh lính để bảo vệ Nhà chính trước những đợt quân địch kéo tới mỗi đêm. Game giúp người chơi thư giãn và rèn luyện tư duy chiến thuật. Mục tiêu là sống sót qua càng nhiều ngày càng tốt.
+
+---
+
+<p align="center">
+  <img src="Docs/gameplay.webp" width="800" alt="Ảnh gameplay Blade&Bastion">
+</p>
+
+## 🔁 Vòng lặp game
+
+```
+┌──────────────────────┐      ┌──────────────────────────┐
+│  ☀ NGÀY  (3 phút)    │ ───► │  🌙 ĐÊM  (1,5 phút)      │
+│  Khai thác gỗ, vàng  │      │  Quân địch tấn công      │
+│  Xây công trình      │      │  Phòng thủ Nhà chính     │
+│  Thuê binh lính      │      │  Đột kích trại địch      │
+└──────────────────────┘      └──────────────────────────┘
+           ▲                                │
+           └──────── Ngày mới, địch mạnh hơn ◄┘
+```
+
+- Mỗi đêm vượt qua, bộ đếm ngày tăng lên và quân địch mạnh hơn.
+- Mỗi sáng, Nhà chính, hiệp sĩ và binh lính còn sống được hồi đầy máu.
+- Không có điểm kết thúc: game tiếp diễn cho tới khi Nhà chính bị phá hủy.
+
+## 🏰 Xây dựng & thuê quân
+
+Dùng gỗ và vàng để đặt công trình lên lưới xây dựng. Mỗi công trình cho phép thuê một loại đơn vị.
+
+| Công trình | Đơn vị thuê | Vai trò |
+|---|---|---|
+| Monastery | Dân làng | Tự động chặt gỗ, đào vàng và mang về căn cứ |
+| Barracks | Kỵ thương | Cận chiến, chặn quân địch ở tuyến đầu |
+| Tower | Cung thủ | Tấn công tầm xa, hỗ trợ phòng thủ |
+
+- Mỗi công trình giới hạn số lính còn sống cùng lúc (Tower tối đa 3 cung thủ).
+- Chạm vào công trình để mở bảng thuê lính.
+
+## 🌲 Tài nguyên
+
+- Có hai loại tài nguyên: **gỗ** (từ cây) và **vàng** (từ mỏ).
+- Dân làng tự tìm nơi khai thác gần nhất và tránh vật cản trên đường đi.
+- Cây và mỏ vàng mọc lại theo thời gian ở cả hai bờ sông.
+
+## 👹 Quân địch & trại địch
+
+Bên kia sông là vùng đất của địch, bị mây che vào ban ngày và lộ ra khi đêm xuống.
+
+- Các trại địch sinh quân không giới hạn. Ban ngày quân địch canh trại, ban đêm phần lớn hành quân theo các tuyến đường về căn cứ.
+- Quân địch mạnh dần theo số ngày, và tỉ lệ cung thủ địch cũng tăng.
+- Tuyến đường thứ 2 mở từ đêm 3, tuyến thứ 3 mở từ đêm 5.
+- Phá công trình trong trại địch để nhận gỗ và vàng. Trại sẽ được dựng lại sau một thời gian.
+
+## 🏆 Thắng thua
+
+1. Hiệp sĩ gục ngã sẽ hồi sinh sau vài giây.
+2. Còi báo động vang lên và nút Nhà chính rung ở góc trái khi Nhà chính bị tấn công, tắt sau 2 giây yên.
+3. Nhà chính bị phá hủy là thua cuộc.
+4. Màn hình kết quả hiển thị số ngày đã sống sót và kỷ lục cao nhất.
+
+## 🕹 Điều khiển
+
+| Hành động | Cảm ứng |
+|---|---|
+| Di chuyển | Kéo joystick ảo |
+| Tấn công | Nhấn nút tấn công |
+| Xây công trình | Mở menu xây dựng, chọn công trình rồi chạm vào ô trống |
+| Thuê lính | Chạm vào công trình |
+
+## ⚙ Tính năng khác
+
+- Menu chính kèm màn hình tải.
+- Bảng Cài đặt chỉnh âm lượng nhạc nền và hiệu ứng, tự lưu cho lần chơi sau.
+- Hướng dẫn 4 trang minh họa, mở được từ menu chính và trong trận.
+- Nút Chơi lại và Về menu ngay trong bảng Cài đặt.
+- Game tự tạm dừng khi chuyển sang ứng dụng khác.
+
+## 🛠 Công nghệ sử dụng
+
+- Unity 6 (6000.0.75f1), C#
+- Universal Render Pipeline (URP 2D)
+- Unity Input System, TextMesh Pro, Unity UI
+- Tilemap 2D, Cinemachine
+
+## 📥 Cài đặt
+
+1. Clone repository:
+   ```bash
+   git clone https://github.com/iinha/BladeBastion.git
+   ```
+2. Mở Unity Hub, chọn **Add project from disk** và trỏ tới thư mục `BladeBastion` (dùng Unity **6000.0.75f1**).
+3. Mở scene `Assets/Scenes/Menu.unity` và nhấn **Play**.
+4. Để build cho Android: vào **File > Build Profiles**, chọn **Android**, nhấn **Switch Platform** rồi **Build** (cần cài module Android Build Support).
+
+## 🎨 Ghi nguồn
+
+- **Đồ họa:** [Tiny Swords](https://pixelfrog-assets.itch.io/tiny-swords) – Pixel Frog
+- **Font:** Grenze Gotisch, Texturina – Google Fonts
+- **Nhạc nền:** The Old Tower Inn, war theme ver 2 – [OpenGameArt](https://opengameart.org)
+- **Âm thanh:** e_retro_lose3 và hiệu ứng âm thanh (SFX) – [OpenGameArt](https://opengameart.org)
+
+## 👥 Tác giả
+
+Nguyễn Võ Ái Nhã
