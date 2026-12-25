@@ -184,11 +184,12 @@ public class Hud : MonoBehaviour
         respawnFill.fillAmount = hero.RespawnLeft;
 
         int second = hero.RespawnSeconds;
+        if (respawnBanner != null) respawnBanner.SetActive(second > 0 && Time.timeScale > 0f);
+
         if (second == shownRespawn) return;
         shownRespawn = second;
         if (respawnBanner != null)
         {
-            respawnBanner.SetActive(second > 0);
             InputLocked = second > 0;
             respawnBannerText.text = $"Hồi sinh sau {second}";
         }
